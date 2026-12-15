@@ -1,0 +1,3 @@
+TimeLens QNX smoke server, pid=1146902, chid=1, delay_ns=0, cycles_per_sec=999999200, prev_timer_tol_ns=0, set_zero_tol=0
+SIMULATED COMMIT COUNTER ONLY; no hardware is controlled.
+simulated_commit_count=1, trace_errors=0

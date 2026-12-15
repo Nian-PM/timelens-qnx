@@ -1,0 +1,302 @@
+clean                latest_pose        complete
+clean                header_alignment   complete
+clean                gate_only          complete
+clean                timelens           complete
+cache_retimestamp    latest_pose        complete
+cache_retimestamp    header_alignment   complete
+cache_retimestamp    gate_only          complete
+cache_retimestamp    timelens           complete
+calibration_mix      latest_pose        complete
+calibration_mix      header_alignment   complete
+calibration_mix      gate_only          complete
+calibration_mix      timelens           complete
+unknown_lineage      latest_pose        complete
+unknown_lineage      header_alignment   complete
+unknown_lineage      gate_only          complete
+unknown_lineage      timelens           complete
+unmodeled_slip       latest_pose        complete
+unmodeled_slip       header_alignment   complete
+unmodeled_slip       gate_only          complete
+unmodeled_slip       timelens           complete
+[
+  {
+    "scenario": "clean",
+    "method": "latest_pose",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 0,
+    "median_error_mm": 47.17049159290704,
+    "p95_error_mm": 56.263213830442524,
+    "false_reject_fraction_clean": 0.0,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "clean",
+    "method": "header_alignment",
+    "n": 200,
+    "hits": 200,
+    "misses": 0,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 0.17818168085614872,
+    "p95_error_mm": 0.41700898581187307,
+    "false_reject_fraction_clean": 0.0,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "clean",
+    "method": "gate_only",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 0,
+    "median_error_mm": 718.9604253863411,
+    "p95_error_mm": 770.2941881962536,
+    "false_reject_fraction_clean": 1.0,
+    "max_command_accel_mps2": 0.0,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "clean",
+    "method": "timelens",
+    "n": 200,
+    "hits": 200,
+    "misses": 0,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 0.1781763245637391,
+    "p95_error_mm": 0.41702186345382586,
+    "false_reject_fraction_clean": 0.0,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "cache_retimestamp",
+    "method": "latest_pose",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 0,
+    "median_error_mm": 151.86073353658264,
+    "p95_error_mm": 181.7520500657418,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "cache_retimestamp",
+    "method": "header_alignment",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 152.1789596516665,
+    "p95_error_mm": 183.69942982941402,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "cache_retimestamp",
+    "method": "gate_only",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 0,
+    "median_error_mm": 718.9604253863411,
+    "p95_error_mm": 770.2941881962536,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 0.0,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "cache_retimestamp",
+    "method": "timelens",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 200,
+    "median_error_mm": 118.42397485133627,
+    "p95_error_mm": 132.8715778030285,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "calibration_mix",
+    "method": "latest_pose",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 0,
+    "median_error_mm": 86.70774372907874,
+    "p95_error_mm": 95.03965470960108,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "calibration_mix",
+    "method": "header_alignment",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 39.9692917790056,
+    "p95_error_mm": 40.32279206772693,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "calibration_mix",
+    "method": "gate_only",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 0,
+    "median_error_mm": 718.9604253863411,
+    "p95_error_mm": 770.2941881962536,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 0.0,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "calibration_mix",
+    "method": "timelens",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 200,
+    "median_error_mm": 118.42397485133627,
+    "p95_error_mm": 132.8715778030285,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unknown_lineage",
+    "method": "latest_pose",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 0,
+    "median_error_mm": 47.17049159290704,
+    "p95_error_mm": 56.263213830442524,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unknown_lineage",
+    "method": "header_alignment",
+    "n": 200,
+    "hits": 200,
+    "misses": 0,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 0.17818168085614872,
+    "p95_error_mm": 0.41700898581187307,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unknown_lineage",
+    "method": "gate_only",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 0,
+    "median_error_mm": 718.9604253863411,
+    "p95_error_mm": 770.2941881962536,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 0.0,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unknown_lineage",
+    "method": "timelens",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 200,
+    "median_error_mm": 118.42397485133627,
+    "p95_error_mm": 132.8715778030285,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unmodeled_slip",
+    "method": "latest_pose",
+    "n": 200,
+    "hits": 1,
+    "misses": 199,
+    "blocked": 0,
+    "recovered": 0,
+    "median_error_mm": 17.170491592907013,
+    "p95_error_mm": 26.2632138304425,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unmodeled_slip",
+    "method": "header_alignment",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 30.001636134044496,
+    "p95_error_mm": 30.403847539002825,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unmodeled_slip",
+    "method": "gate_only",
+    "n": 200,
+    "hits": 0,
+    "misses": 0,
+    "blocked": 200,
+    "recovered": 0,
+    "median_error_mm": 748.9604253863411,
+    "p95_error_mm": 800.2941881962537,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 0.0,
+    "modeled_deadline_misses": 0
+  },
+  {
+    "scenario": "unmodeled_slip",
+    "method": "timelens",
+    "n": 200,
+    "hits": 0,
+    "misses": 200,
+    "blocked": 0,
+    "recovered": 200,
+    "median_error_mm": 30.001645409095,
+    "p95_error_mm": 30.403854692384936,
+    "false_reject_fraction_clean": null,
+    "max_command_accel_mps2": 4.0000000000000036,
+    "modeled_deadline_misses": 0
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "tests": {
+    "groups": 11,
+    "assertions": 1200329,
+    "lattice_triples": 200000,
+    "slew_samples": 100000,
+    "seed": "0x2c091ecf1dec2026"
+  },
+  "sanitizers": {
+    "address": "PASS",
+    "undefined_behavior": "PASS",
+    "leak": "DISABLED: LeakSanitizer failed because execution host uses ptrace; core has no dynamic allocation"
+  },
+  "qnx_validation": "NOT_RUN: QNX SDK/target unavailable in this environment",
+  "sources": {
+    "include/timelens.h": "9fa8bcc1915da472f1cdbe0a3c836cd1c4c1f0fcf6b77be4897f840773b73ed0",
+    "src/timelens.c": "f6d112f529a80341b4422780c10f3590f9fe855b74232b7700ee205dd24e170a",
+    "tests/test_core.c": "7fd9592db8b1daeca1386c9f4b43e9ca49439d8f2d9aeabb7f71853223a0b979"
+  }
+}

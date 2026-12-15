@@ -1,0 +1,7 @@
+cc -std=c11 -O2 -Wall -Wextra tests/reproduce_proposal.c -o build/reproduce_proposal
+./build/reproduce_proposal
+COMMUTATIVITY equal=false ab.calib=3 ba.calib=19
+IDEMPOTENCE equal=false input.hop=10 output.hop=11
+ASSOCIATIVITY equal=false lhs.hop=12 rhs.hop=11
+UNSUPPORTED_SCHEMA input=99 output=1 unverified=false
+HOP_OVERFLOW input=65535 output=0

@@ -1,0 +1,8 @@
+legacy_ctrl sent seq=1 (nominal_1) write_rc=24
+legacy_ctrl sent seq=2 (nominal_2) write_rc=24
+legacy_ctrl sent seq=3 (nominal_3) write_rc=24
+legacy_ctrl sent seq=4 (overspeed_fault) write_rc=24
+legacy_ctrl sent seq=5 (nan_fault) write_rc=24
+legacy_ctrl sent seq=6 (slew_spike) write_rc=24
+legacy_ctrl sent seq=7 (stale_heartbeat) write_rc=24
+legacy_ctrl sent seq=8 (nominal_recover) write_rc=24

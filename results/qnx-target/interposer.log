@@ -1,0 +1,2 @@
+tl_interposer attached with _RESMGR_FLAG_BEFORE in front of /dev/timelens/actuator (pid=3252248 lower_fd=3 procmgr_ability_rc=0)
+tl_interposer exit: total=8 clamped=2 blocked=2

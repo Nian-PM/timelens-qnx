@@ -1,0 +1,10 @@
+{"case":"healthy","request_id":1,"reasons":0,"simulated_commit":1,"simulated_commit_count":1,"decision_ns":200793898279,"core_eval_cycles":3744,"trace_errors":0}
+{"case":"stale","request_id":2,"reasons":512,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200807330186,"core_eval_cycles":3808,"trace_errors":0}
+{"case":"skew","request_id":3,"reasons":2112,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200819343087,"core_eval_cycles":3552,"trace_errors":0}
+{"case":"calibration","request_id":4,"reasons":33556484,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200834044395,"core_eval_cycles":7296,"trace_errors":0}
+{"case":"unverified","request_id":5,"reasons":33556482,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200849353151,"core_eval_cycles":7040,"trace_errors":0}
+{"case":"expired","request_id":6,"reasons":33554432,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200853062146,"core_eval_cycles":0,"trace_errors":0}
+{"case":"future","request_id":7,"reasons":16777216,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200856696709,"core_eval_cycles":0,"trace_errors":0}
+{"case":"nan","request_id":8,"reasons":134217728,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200862488906,"core_eval_cycles":0,"trace_errors":0}
+{"case":"replay","request_id":1,"reasons":67108864,"simulated_commit":0,"simulated_commit_count":1,"decision_ns":200866388237,"core_eval_cycles":0,"trace_errors":0}
+{"case":"cancel","request_id":9,"transport_errno":260,"outcome":"no_reply"}

@@ -1,0 +1,78 @@
+{
+  "bounded_error": {
+    "acceleration_mps2": 0.35,
+    "actuation_time_error_s": 0.001,
+    "base_m": 0.0008,
+    "servo_reserve_m": 0.002,
+    "velocity_error_mps": 0.008
+  },
+  "camera_hz": 30,
+  "control_hz": 500,
+  "controller": "velocity feedforward plus error feedback, limited by relative stopping distance",
+  "controller_kp": 18.0,
+  "development_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "dt_s": 0.002,
+  "duration_s": 3.0,
+  "environment": "host-logical-time-1d-simulation",
+  "evaluation_seeds_start": 10000,
+  "fault_interval_s": [
+    1.0,
+    1.9
+  ],
+  "grasp_window_mm": 8,
+  "limitations": [
+    "No QNX scheduler measured",
+    "No camera images or contact mechanics",
+    "Truth is simulator-only and is never passed to TimeLens checker",
+    "Deterministic seeds sample this declared model, not field reliability"
+  ],
+  "max_acceleration_mps2": 4.0,
+  "max_state_skew_ms": 2,
+  "max_velocity_mps": 1.5,
+  "methods": [
+    "latest_pose",
+    "header_alignment",
+    "gate_only",
+    "timelens"
+  ],
+  "modeled_action_delay_s": 0.0,
+  "observation_age_budget_ms": 130,
+  "phase": "evaluation",
+  "pick_time_s": 1.5,
+  "pose_gap_budget_ms": 4,
+  "pose_hz": 500,
+  "prediction_horizon_budget_ms": 125,
+  "qnx_executed": false,
+  "recovery_check_time_s": 2.75,
+  "recovery_distinct_frames": 3,
+  "scenarios": [
+    "clean",
+    "cache_retimestamp",
+    "calibration_mix",
+    "unknown_lineage",
+    "unmodeled_slip"
+  ],
+  "schema": 1,
+  "seed_range": [
+    10000,
+    10199
+  ],
+  "trials_per_cell": 200,
+  "vision_deadline_ms": 75,
+  "vision_latency_ms_range": [
+    52,
+    58
+  ],
+  "vision_workers": 2
+}

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeLens for QNX 8.0 — Microkernel Temporal Evidence Lab</title>
+<style>
+:root{--bg:#f3f4f0;--paper:#fff;--ink:#202d2d;--muted:#687673;--line:#dde3dd;--teal:#0c817c;--tealbg:#e3f3ef;--amber:#ac6a12;--amberbg:#fcf1d9;--coral:#ce5b47;--coralbg:#fcece6;--slate:#394b4a;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input{font:inherit}button,select{cursor:pointer}button{color:inherit}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5faaa6;outline-offset:2px}a{color:var(--teal)}
+.app{max-width:1640px;margin:auto;padding:20px 28px 18px}
+.topbar{display:flex;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:38px;height:38px;border:2px solid var(--teal);border-radius:11px;display:grid;place-items:center;position:relative;flex-shrink:0}
+.logo:before,.logo:after{content:"";position:absolute;inset:8px;border:1px solid var(--teal);border-radius:50%}
+.logo:after{inset:4px 17px;border-radius:0;border-width:0 1px 0 0;transform:rotate(30deg)}
+.brand{font-size:22px;letter-spacing:-.8px;font-weight:730}.brand small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--muted);font-weight:600;margin-top:1px}
+.hostbadge{margin-left:auto;background:var(--tealbg);border:1px solid #b5dcd3;border-radius:6px;padding:7px 11px;font:10px var(--mono);letter-spacing:.4px;color:#0a5c58}
+.hostbadge.pending{background:var(--amberbg);border-color:#ead9b6;color:#815317}
+.hostbadge i{width:7px;height:7px;display:inline-block;background:var(--teal);border-radius:50%;margin-right:7px}
+.hostbadge.pending i{background:#c39234}
+.experimenttag{font:11px var(--mono);color:var(--muted)}
+.viewbar{display:flex;gap:6px;padding:12px 0 2px;overflow-x:auto}
+.viewtab{border:1px solid var(--line);background:#f9faf7;border-radius:7px;padding:8px 13px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.viewtab span{font:10px var(--mono);color:#8a9994}
+.viewtab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.viewtab.active span{color:#8cdad3}
+.viewtab:hover:not(.active){background:#e9efea}
+.viewpanel{display:none}.viewpanel.active{display:block}
+.layout{display:grid;grid-template-columns:182px minmax(500px,1fr) 312px;gap:22px;margin-top:18px}
+.eyebrow{text-transform:uppercase;font-size:10px;letter-spacing:1.5px;font-weight:700;color:var(--muted)}
+.sidebar .eyebrow{margin:5px 0 12px}
+.scenario{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:11px 10px;margin:3px 0;font-size:12px;line-height:1.35}
+.scenario b{font-weight:650;display:block}.scenario small{color:var(--muted);font-size:10px;display:block;margin-top:4px}
+.scenario .num{float:left;font:10px var(--mono);margin:2px 9px 20px 0;color:#8c9892}
+.scenario.active{border-color:#c5d9cf;background:#e7eee8}.scenario.active .num{color:var(--teal)}.scenario:hover{background:#eaf0e9}
+.sidebar-note{margin-top:22px;padding:14px 11px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.sidebar-note strong{color:var(--ink);display:block;margin-bottom:6px}
+.main{min-width:0}
+.casehead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:80px}
+.casehead h1{font-size:25px;font-weight:650;letter-spacing:-.8px;margin:4px 0 5px;line-height:1.2}
+.casehead p{font-size:12px;max-width:650px;margin:0;color:var(--muted)}
+.case-index{font:11px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}
+.scope{margin:10px 0 14px;padding:10px 12px;border-left:3px solid var(--teal);background:#eaf1ec;font-size:11px;color:#45625a}
+.scope.warn{background:var(--amberbg);border-color:var(--amber);color:#805923}
+.scope.caution{background:var(--coralbg);border-color:var(--coral);color:#954d3f}
+.qnxstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.qnxpill{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.qnxpill small{display:block;font:9px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.qnxpill strong{display:block;font:14px var(--mono);color:var(--ink);margin-top:2px}
+.qnxpill strong.good{color:var(--teal)}.qnxpill strong.warn{color:var(--amber)}.qnxpill strong.bad{color:var(--coral)}
+.comparehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.comparehead .eyebrow{color:#586960}.comparehead label{font-size:10px;color:var(--muted)}
+select{background:#f9faf6;border:1px solid #ced6ce;border-radius:5px;padding:6px 22px 6px 8px;font-size:11px;color:#3d5148}
+.canvases{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scene{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.scene-head{padding:12px 14px 9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scene-name{font-size:13px;font-weight:650}.scene-name small{display:block;font-size:9px;color:var(--muted);font-weight:400;letter-spacing:.2px;margin-top:2px}
+.status{font:9px var(--mono);font-weight:600;border-radius:4px;padding:4px 6px;white-space:nowrap}
+.status.pass{background:var(--tealbg);color:var(--teal)}.status.block{background:var(--amberbg);color:var(--amber)}.status.fail{background:var(--coralbg);color:var(--coral)}
+canvas{display:block;width:100%;height:230px}
+.scene-foot{display:flex;justify-content:space-between;align-items:baseline;padding:9px 14px;border-top:1px solid #edf0ea;font-size:10px;color:var(--muted)}
+.scene-foot strong{font:15px var(--mono);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:10px 14px 11px;border-top:1px solid #edf0ea}
+.stat span{font-size:9px;color:var(--muted)}.stat strong{display:block;font:18px var(--mono);margin-bottom:2px}
+.stat.good strong{color:var(--teal)}.stat.bad strong{color:var(--coral)}.stat.block strong{color:var(--amber)}
+.denom{font-size:10px!important;color:var(--muted)}
+.recovery{padding:8px 14px;background:#f7f8f4;font-size:10px;color:#5c6c65;border-top:1px solid #edf0ea}
+.legend{display:flex;gap:16px;justify-content:center;font-size:9px;color:var(--muted);margin:10px 0 14px;flex-wrap:wrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:4px}
+.dot.arm{background:var(--ink)}.dot.target{background:transparent;border:1px dashed var(--coral);border-radius:0}
+.replay{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px 16px}
+.replay-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.play{border:0;border-radius:5px;background:var(--ink);color:white;width:31px;height:29px;font-size:11px}
+.replay-title{font-size:11px;font-weight:600}.replay-title small{display:block;font-size:9px;font-weight:400;color:var(--muted)}
+.time{margin-left:auto;font:16px var(--mono)}.time small{color:var(--muted);font-size:10px}
+.actionbtn{font-size:10px;background:#f4f6f0;border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.range-wrap{position:relative}input[type=range]{width:100%;height:16px;accent-color:var(--teal);margin:0;cursor:pointer;display:block}
+.ruler{display:flex;justify-content:space-between;font:9px var(--mono);color:#91a095;margin-top:3px}.ruler .actionmark{color:var(--coral)}
+.replay-bottom{font-size:9px;color:var(--muted);margin-top:9px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.pipeline{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0 6px;margin-top:12px;font-size:10px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.pipeline strong{color:var(--teal);font:11px var(--mono)}
+.note{font-size:10px;color:#7c8a81;margin:4px 0 0}
+.inspector{background:#fff;border:1px solid var(--line);border-radius:10px;align-self:start;overflow:hidden}
+.inspect-head{padding:16px 17px 12px;border-bottom:1px solid #e8ece5}
+.inspect-title{display:flex;align-items:center;justify-content:space-between;margin:4px 0 3px;font-size:16px;font-weight:650;letter-spacing:-.3px}
+.pin{font:9px var(--mono);color:var(--muted);font-weight:400}.inspect-head p{font-size:10px;color:var(--muted);margin:4px 0 10px}
+.tabs{display:flex;background:#f1f4ed;border:1px solid #e4e9e1;border-radius:5px;padding:2px;gap:2px}
+.tabs button{border:0;background:transparent;flex:1;padding:6px 4px;border-radius:3px;font-size:10px;color:var(--muted)}
+.tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px #26382d18}
+.inspect-body{padding:14px 17px}
+.action-result{font-size:11px;font-weight:650;padding:10px;border-radius:5px;margin-bottom:12px}
+.action-result.pass{background:var(--tealbg);color:var(--teal)}.action-result.fail{background:var(--coralbg);color:var(--coral)}.action-result.block{background:var(--amberbg);color:var(--amber)}
+.facts{margin:0}.facts div{display:flex;justify-content:space-between;gap:7px;margin:7px 0;font-size:10px}
+.facts dt{color:var(--muted)}.facts dd{margin:0;font:10px var(--mono);text-align:right}.facts .emph dd{color:var(--coral);font-weight:700}
+.facts .line{border-top:1px solid #edf0e9;padding-top:8px}
+.reasons{display:flex;gap:5px;flex-wrap:wrap;margin:11px 0}
+.reason{font:8px var(--mono);padding:4px 6px;border-radius:3px;background:#f3f5ef;color:#657366;max-width:100%;word-break:break-word}
+.reason.warn{background:var(--amberbg);color:var(--amber)}
+.dagtitle{margin:15px 0 8px}
+.dag{background:#f6f8f3;border:1px solid #e6ebe1;border-radius:6px;padding:11px 8px;font-size:9px}
+.dagparents{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.node{border:1px solid #dbe2d6;background:#fff;border-radius:4px;text-align:center;padding:6px 2px;font-size:9px}
+.node small{display:block;color:var(--muted);font:8px var(--mono);margin-top:2px}
+.dagjoin{position:relative;height:20px;margin:0 14%}
+.dagjoin:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border:solid #becdbd;border-width:0 1px 1px}
+.dagjoin:after{content:"";position:absolute;top:10px;left:50%;height:10px;border-left:1px solid #becdbd}
+.dag .decision{max-width:140px;margin:auto}
+.dag-note{font-size:9px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+.inspect-extra{background:#fafbf7;border-top:1px solid #e8ece4;padding:11px 17px;font-size:10px;color:var(--muted)}
+.inspect-extra b{color:#4b6254;display:block;margin-bottom:4px}
+/* Deep QNX Evidence Views */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-size:16px;font-weight:650;margin:4px 0 6px;letter-spacing:-.3px}
+.card p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.kpi strong{display:block;font:24px var(--mono);color:var(--ink);margin:4px 0 2px}
+.kpi strong.teal{color:var(--teal)}.kpi strong.amber{color:var(--amber)}.kpi strong.coral{color:var(--coral)}
+.kpi small{font-size:11px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #edf0ea;vertical-align:top}
+th{font:9px var(--mono);text-transform:uppercase;letter-spacing:.8px;color:var(--muted);background:#fafbf8}
+td.mono,th.mono{font-family:var(--mono)}
+.pill{display:inline-block;font:9px var(--mono);padding:2px 6px;border-radius:4px;font-weight:600}
+.pill.good{background:var(--tealbg);color:var(--teal)}.pill.warn{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--coralbg);color:var(--coral)}.pill.info{background:#ecefe9;color:var(--slate)}
+.swimwrap{background:#fbfcf8;border:1px solid #e4e9e1;border-radius:8px;padding:10px;margin-top:10px;overflow-x:auto}
+#kevCanvas{height:310px;width:100%;display:block}
+.codebox{background:#1c2524;color:#d6e5df;font:11px/1.5 var(--mono);padding:12px 14px;border-radius:7px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cf-field label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.cf-field label b{font-family:var(--mono);color:var(--ink)}
+.footer{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding-top:12px;margin-top:20px;font-size:9px;color:var(--muted)}
+.footer code{font:9px var(--mono);color:#4e6255}.footer .digest{white-space:nowrap;font:9px var(--mono)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1500px){canvas{height:256px}.layout{grid-template-columns:192px minmax(500px,1fr) 324px}}
+@media(max-width:1150px){.layout{grid-template-columns:156px minmax(420px,1fr);gap:18px}.inspector{grid-column:2}.inspect-body{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.action-result,.reasons{grid-column:1/-1}.dagtitle{display:none}.dag{grid-column:2;grid-row:2}.dag-note{grid-column:2}.experimenttag{display:none}.grid4{grid-template-columns:repeat(2,1fr)}.qnxstrip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.app{padding:14px 12px}.topbar{gap:9px;padding-bottom:12px}.brand{font-size:20px}.brand small{font-size:8px}.logo{width:30px;height:30px}.hostbadge{font-size:8px;padding:6px;line-height:1.4;margin-left:0}.layout{display:block;margin-top:14px}.sidebar{margin-bottom:16px}.sidebar .eyebrow,.sidebar-note{display:none}.scenarios{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px}.scenario{min-width:140px;padding:8px;font-size:10px;margin:0}.scenario small{font-size:9px;margin-top:3px}.scenario .num{margin-bottom:14px;font-size:9px}.casehead{min-height:0}.casehead h1{font-size:22px}.canvases,.grid2,.grid3,.grid4,.cf-grid{grid-template-columns:1fr}.qnxstrip{grid-template-columns:repeat(2,1fr)}.scene-head{padding:10px 9px}.scene-foot{padding:9px;font-size:9px}.stats{padding:9px}.inspector{margin-top:18px}.inspect-body{display:block}.dagtitle{display:block}.footer{display:block;line-height:1.8}.footer .digest{display:block;margin-top:6px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="logo" aria-hidden="true"></div>
+  <div class="brand">TimeLens<small>QNX 8.0 MICROKERNEL TEMPORAL EVIDENCE LAB</small></div>
+  <div class="hostbadge" id="qnxBadge"><i></i>QNX 8.0 VERIFIED · 7-PROC TARGET + 4,000-RUN HOST MATRIX</div>
+  <div class="experimenttag" id="experimentTag"></div>
+</header>
+
+<nav class="viewbar" id="viewbar" aria-label="Workbench views">
+  <button type="button" class="viewtab active" data-view="lab"><span>01</span>Closed-Loop Action Lab</button>
+  <button type="button" class="viewtab" data-view="kev"><span>02</span>QNX 8.0 Kernel Trace (.kev) &amp; Priority Inheritance</button>
+  <button type="button" class="viewtab" data-view="tier0"><span>03</span>Tier-0 (_RESMGR_FLAG_BEFORE) &amp; Native IPC</button>
+  <button type="button" class="viewtab" data-view="mcp"><span>04</span>Agentic MCP Debugger &amp; Counterfactual Lab</button>
+</nav>
+
+<!-- VIEW 01: CLOSED-LOOP ACTION LAB -->
+<div class="viewpanel active" id="panel-lab">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="eyebrow">Experiment library</div>
+    <nav class="scenarios" id="scenarios" aria-label="Experiment scenarios"></nav>
+    <div class="sidebar-note">
+      <strong>Same world. Separate loops.</strong>
+      Each controller drives its own picking axis. Host Monte Carlo runs 200 seeds/cell; the QNX 8.0 live receipt strip shows the real 7-process target run on <code style="font:9px var(--mono)">procnto-smp-instr</code>.<br><br>
+      Blocked opportunities count as lost work.
+    </div>
+  </aside>
+  <main class="main">
+    <div class="casehead">
+      <div><div class="eyebrow">When timing tells the wrong story</div><h1 id="caseTitle"></h1><p id="caseSubtitle"></p></div>
+      <div class="case-index" id="caseIndex"></div>
+    </div>
+    <div id="scope" class="scope"></div>
+    <div class="qnxstrip" id="qnxScenarioStrip" aria-label="Real QNX 8.0 6-process live target receipt for this scenario"></div>
+    <div class="comparehead">
+      <div class="eyebrow">Closed-loop comparison · 200-seed host matrix</div>
+      <label>Compare against&nbsp;
+        <select id="baseline" aria-label="Baseline method">
+          <option value="header_alignment">Header-based alignment</option>
+          <option value="latest_pose">Latest-pose fusion</option>
+          <option value="gate_only">Gate without repair</option>
+        </select>
+      </label>
+    </div>
+    <div class="canvases">
+      <section class="scene">
+        <div class="scene-head"><div class="scene-name" id="leftName">Header alignment<small>CONVENTIONAL TIME CONTRACT</small></div><span id="leftStatus" class="status"></span></div>
+        <canvas id="leftCanvas" aria-label="Recorded baseline spatial view"></canvas>
+        <div class="scene-foot"><span>Tracking error · replay cursor</span><strong id="leftError"></strong></div>
+        <div id="leftStats" class="stats"></div>
+        <div id="leftRecovery" class="recovery"></div>
+      </section>
+      <section class="scene">
+        <div class="scene-head"><div class="scene-name">TimeLens<small>OBSERVATION → STATE → ACTION</small></div><span id="rightStatus" class="status"></span></div>
+        <canvas id="rightCanvas" aria-label="Recorded TimeLens spatial view"></canvas>
+        <div class="scene-foot"><span>Tracking error · replay cursor</span><strong id="rightError"></strong></div>
+        <div id="rightStats" class="stats"></div>
+        <div id="rightRecovery" class="recovery"></div>
+      </section>
+    </div>
+    <div class="legend"><span><i class="dot"></i>Object · simulator truth</span><span><i class="dot arm"></i>Picking axis</span><span><i class="dot target"></i>Computed target</span></div>
+    <section class="replay" aria-label="Recorded run playback">
+      <div class="replay-top">
+        <button class="play" id="play" aria-label="Play recorded run">▶</button>
+        <div class="replay-title">Replay recorded run<small id="replayMeta"></small></div>
+        <div class="time"><span id="time">1.500</span><small> s</small></div>
+        <button id="jumpAction" class="actionbtn">Inspect action</button>
+      </div>
+      <div class="range-wrap"><label class="sr-only" for="scrubber">Replay time in seconds</label><input id="scrubber" type="range" min="0" max="3" step=".01" value="1.5"></div>
+      <div class="ruler"><span>0.00</span><span>0.75</span><span class="actionmark">1.50 · action</span><span>2.25</span><span>3.00 s</span></div>
+      <div class="replay-bottom"><span id="faultInterval"></span><span>Recorded snapshots · host replay + QNX receipts separated</span></div>
+    </section>
+    <div class="pipeline"><span>VISION PIPELINE · release → available (host model + QNX 8.0 target)</span><strong id="deadline"></strong></div>
+    <p class="note">“Hit” means an allowed close within the 8 mm horizontal window. Host Monte Carlo trajectories and real QNX 8.0 6-process receipts are labeled separately throughout.</p>
+  </main>
+  <aside class="inspector">
+    <div class="inspect-head">
+      <div class="eyebrow">Action inspector</div>
+      <div class="inspect-title">One decision, its evidence<span class="pin" id="actionTime"></span></div>
+      <p>Details are pinned to the recorded close attempt.</p>
+      <div class="tabs"><button id="inspectTL" class="active">TimeLens</button><button id="inspectBase">Baseline</button></div>
+    </div>
+    <div class="inspect-body">
+      <div class="action-result" id="actionResult"></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="reasons" id="reasonTags"></div>
+      <div class="eyebrow dagtitle">Declared dependency trace</div>
+      <div class="dag" id="dag"></div>
+      <p class="dag-note">Edges summarize the recorded witness. Declared provenance is not a proof of arbitrary program internals.</p>
+    </div>
+    <div class="inspect-extra" id="inspectExtra"></div>
+  </aside>
+</div>
+</div>
+
+<!-- VIEW 02: QNX 8.0 KERNEL TRACE (.KEV) & PRIORITY INHERITANCE -->
+<div class="viewpanel" id="panel-kev">
+  <div class="grid4" id="kevKpis"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="eyebrow">Captured on QNX Neutrino 8.0.0 procnto-smp-instr · tracelogger + traceprinter</div>
+    <h2>Kernel-to-Action Microkernel Swimlane (<code style="font:13px var(--mono)">timelens-pipeline-cache.kev</code>)</h2>
+    <p>Real QNX 8.0 kernel thread scheduling (<code style="font:11px var(--mono)">THRUNNING</code>) correlated with TimeLens user trace events (<code style="font:11px var(--mono)">_NTO_TRACE_USERFIRST + 30..36</code>) during the live <code style="font:11px var(--mono)">cache_retimestamp</code> run. Zero trace buffer drops; 100% application tick coverage (73/73 ticks, including the rejected close at sequence #38).</p>
+    <div class="swimwrap"><canvas id="kevCanvas" aria-label="QNX 8.0 .kev microkernel swimlane"></canvas></div>
+    <div class="legend" style="margin-bottom:2px">
+      <span><i class="dot" style="background:#0c817c"></i>THRUNNING (SCHED_FIFO)</span>
+      <span><i class="dot" style="background:#2667a8"></i>EV_TL_POSE_INTERP / VISION_DONE</span>
+      <span><i class="dot" style="background:#0c817c"></i>EV_TL_GATE_COMMIT</span>
+      <span><i class="dot" style="background:#ac6a12"></i>EV_TL_GATE_INHIBIT (stale cache blocked)</span>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="eyebrow">Observed Running Priorities (Consistent with QNX IPC Priority Inheritance)</div>
+      <h2>Observed <code style="font:13px var(--mono)">THRUNNING</code> Priorities in <code style="font:13px var(--mono)">.kev</code></h2>
+      <p>Server processes (<code style="font:11px var(--mono)">tl_actuator_rm</code>, <code style="font:11px var(--mono)">tl_pose_rm</code>, <code style="font:11px var(--mono)">tl_cache_relay</code>) run at elevated client priorities (<code style="font:11px var(--mono)">45 → 50 → 55</code>) during <code style="font:11px var(--mono)">MsgSendv</code>/<code style="font:11px var(--mono)">devctl</code> handling, consistent with QNX Neutrino IPC priority inheritance.</p>
+      <div class="tablewrap"><table id="prioTable"><thead><tr><th>PID</th><th>Process / Thread</th><th>Observed THRUNNING Priorities</th><th>Priority Inheritance</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Live QNX 8.0 7-Process Closed-Loop Matrix</div>
+      <h2>All 12 Target Episodes (<code style="font:13px var(--mono)">CLOCK_MONOTONIC</code>)</h2>
+      <p>Executed live across 7 cooperating QNX processes (<code style="font:11px var(--mono)">tl_pose_rm</code>, <code style="font:11px var(--mono)">tl_actuator_rm</code>, <code style="font:11px var(--mono)">tl_pose_pub</code>, <code style="font:11px var(--mono)">tl_cache_relay</code>, <code style="font:11px var(--mono)">tl_vision_node</code>, <code style="font:11px var(--mono)">tl_controller</code>, <code style="font:11px var(--mono)">tl_exporter</code>): 0/744 vision deadline misses, 0/884 control deadline misses, 2 VM stalls disclosed.</p>
+      <div class="tablewrap"><table id="liveMatrixTable"><thead><tr><th>Scenario</th><th>Method</th><th>Decision</th><th>Pick Err</th><th>Vision Miss</th><th>Core Min</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 03: TIER-0 (_RESMGR_FLAG_BEFORE) & NATIVE IPC -->
+<div class="viewpanel" id="panel-tier0">
+  <div class="grid2">
+    <div class="card">
+      <div class="eyebrow">QNX-Exclusive Microkernel Capability · Zero Client Code Changes</div>
+      <h2>Tier-0 Transparent Interposition (<code style="font:13px var(--mono)">_RESMGR_FLAG_BEFORE</code>)</h2>
+      <p>An unmodified standard POSIX controller (<code style="font:11px var(--mono)">qnx/tl_legacy_ctrl.c</code>, <strong>zero</strong> <code style="font:11px var(--mono)">#include "timelens.h"</code>) writes raw commands to <code style="font:11px var(--mono)">/dev/timelens/actuator</code>. Mounting <code style="font:11px var(--mono)">tl_interposer</code> with <code style="font:11px var(--mono)">_RESMGR_FLAG_BEFORE</code> transparently intercepts and clamps/brakes hazardous writes without changing a single byte of the client binary.</p>
+      <div id="tier0Meta" style="font:10px var(--mono);color:var(--slate);background:#f6f8f4;border:1px solid #e4e9e1;padding:9px 11px;border-radius:6px;margin-bottom:10px;word-break:break-all"></div>
+      <div class="tablewrap"><table id="tier0Table"><thead><tr><th>Seq</th><th>PID</th><th>Gap</th><th>Raw Vel</th><th>Safe Vel</th><th>Close</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+      <div class="scope warn" style="margin:12px 0 0"><strong>Honest Tier-0 vs Tier-1 Boundary:</strong> Every Tier-0 record is explicitly stamped <code style="font:10px var(--mono)">TIER0_IO_ENVELOPE_ONLY / internal_compute_verified=false</code>. Downstream write failures propagate directly without advancing delivered velocity state. Gap detection checks elapsed time on the next write (not an independent timer watchdog). Catching internal cache retimestamping or calibration split-brain requires Tier-1 <code style="font:10px var(--mono)">tl_token</code> propagation.</div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Native Two-Process Acceptance &amp; Cross-Language Check</div>
+      <h2><code style="font:13px var(--mono)">timelens_native</code> (10/10 PASS) &amp; <code style="font:13px var(--mono)">motion_replay_qnx</code></h2>
+      <p>Real QNX 8.0 execution of the 3-IOV <code style="font:11px var(--mono)">MsgSendv</code>/<code style="font:11px var(--mono)">MsgReceivev</code> acceptance suite (including <code style="font:11px var(--mono)">MsgCurrent()</code>, <code style="font:11px var(--mono)">TimerTimeout(TIMER_ABSTIME)</code> unblock cancellation, replay protection, and 50 ms delay expiry) plus 20/20 <code style="font:11px var(--mono)">motion_replay_qnx</code> cells matching Python within <code style="font:11px var(--mono)">≤4.45e-13 mm</code>.</p>
+      <div class="tablewrap"><table id="nativeTable"><thead><tr><th>Case</th><th>Req ID</th><th>Reasons</th><th>Commit</th><th>Core Cycles</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      <div id="nativeReconcileBox" class="scope" style="margin:12px 0 0"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 04: AGENTIC MCP DEBUGGER & COUNTERFACTUAL LAB -->
+<div class="viewpanel" id="panel-mcp">
+  <div class="grid2">
+    <div class="card">
+      <div class="eyebrow">Deterministic Contract Evaluator · Zero AI in RT Path</div>
+      <h2>Interactive Counterfactual Policy &amp; Error-Bound Lab</h2>
+      <p>Test how the 64-byte TimeLens token and kinematic uncertainty bound <code style="font:11px var(--mono)">E(h) = E0 + dv·h + ½a·h² + v·dt + r_servo</code> respond to observation age, pose alignment skew, calibration split-brain, and unverified lineage — identical to <code style="font:11px var(--mono)">timelens_run_counterfactual</code> in <code style="font:11px var(--mono)">host/timelens_mcp.py</code>.</p>
+      <div class="cf-grid">
+        <div class="cf-field"><label>Observation age <b id="cfAgeVal">233 ms</b></label><input id="cfAge" type="range" min="0" max="350" step="1" value="233"></div>
+        <div class="cf-field"><label>State alignment skew <b id="cfSkewVal">0.5 ms</b></label><input id="cfSkew" type="range" min="0" max="60" step="0.5" value="0.5"></div>
+        <div class="cf-field"><label>Vision calibration ID <b id="cfCalAVal">3</b></label><select id="cfCalA" style="width:100%"><option value="3" selected>Calibration v3 (active)</option><option value="19">Calibration v19 (stale)</option></select></div>
+        <div class="cf-field"><label>Pose calibration ID <b id="cfCalBVal">3</b></label><select id="cfCalB" style="width:100%"><option value="3" selected>Calibration v3 (active)</option><option value="19">Calibration v19 (stale)</option></select></div>
+      </div>
+      <div style="margin:10px 0 12px;font-size:11px"><label><input id="cfUnver" type="checkbox"> Inject <code style="font:10px var(--mono)">TL_F_UNVERIFIED</code> (missing upstream provenance)</label></div>
+      <div id="cfVerdict" class="action-result block"></div>
+      <dl class="facts" id="cfFacts"></dl>
+      <div class="reasons" id="cfReasons"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Innovation &amp; AI Creativity · Model Context Protocol (JSON-RPC 2.0)</div>
+      <h2><code style="font:13px var(--mono)">timelens-mcp</code>: Agentic Evidence Debugging</h2>
+      <p>Coding agents (Claude Code, Cursor, Antigravity, Codex) connect over stdio to <code style="font:11px var(--mono)">python3 host/timelens_mcp.py</code>. <strong>AI never runs in QNX's hard real-time control loop</strong> (<code style="font:11px var(--mono)">rt_control_loop_ai: false</code>); it consumes verified QNX <code style="font:11px var(--mono)">.kev</code> traces and token receipts to classify root causes and verify repairs.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>MCP Tool</th><th>Verified Evidence Consumed</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">timelens_system_status</td><td>QNX 8.0 <code class="mono">uname</code>, 744/744 vision jobs, <code class="mono">ClockCycles()</code> ns, SHM 0-drop receipt</td></tr>
+            <tr><td class="mono">timelens_list_incidents</td><td>All 12 QNX live episodes, 4,000-run host matrix, Tier-0 intercepts</td></tr>
+            <tr><td class="mono">timelens_inspect_action</td><td>64B token bitmask decoder + deterministic root-cause classifier</td></tr>
+            <tr><td class="mono">timelens_correlate_kev</td><td>Parsed <code class="mono">traceprinter</code> events, <code class="mono">THRUNNING</code> Priority Inheritance, <code class="mono">USREVENT</code></td></tr>
+            <tr><td class="mono">timelens_verify_tier0_interposition</td><td>Unmodified <code class="mono">tl_legacy_ctrl</code> SHA-256 + <code class="mono">_RESMGR_FLAG_BEFORE</code> log</td></tr>
+            <tr><td class="mono">timelens_run_counterfactual</td><td>Deterministic policy &amp; kinematic bound verification</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codebox" id="mcpTranscript"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div>Reproduce host: <code>python3 host/experiments.py --trials 200</code> · QNX target: <code>make -C qnx native qnx-motion qnx-system</code> · MCP: <code>python3 host/timelens_mcp.py</code><br>Offline artifact · zero external dependencies · QNX 8.0 target receipts and host Monte Carlo runs strictly separated</div>
+  <div class="digest" id="digest"></div>
+</footer>
+</div>
+
+<script id="experiment-data" type="application/json">__EXPERIMENT_DATA__</script>
+<script id="qnx-evidence" type="application/json">__QNX_EVIDENCE__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('experiment-data').textContent);
+const qnxEl=document.getElementById('qnx-evidence');
+const qnx=qnxEl?JSON.parse(qnxEl.textContent):{qnx_verified:false};
+const cfg=data.config;
+const SCENARIOS={
+ clean:{name:'Clean pipeline',short:'Correct time contracts',title:'Every deadline can be green.',subtitle:'A timely message can still combine observations from different moments.',scope:'Compare latest-pose fusion to expose the timing error. Header alignment and TimeLens both work when timestamps tell the truth.',tone:''},
+ cache_retimestamp:{name:'Rewritten timestamp',short:'Fresh header · old scene',title:'A new header. An old scene.',subtitle:'A relay republishes an old payload and gives it a fresh message timestamp.',scope:'TimeLens retains the original observation time. It inhibits the close during the fault, then resumes tracking after new frames arrive.',tone:'warn'},
+ calibration_mix:{name:'Calibration mismatch',short:'Version 3 meets version 19',title:'Same time. Different worlds.',subtitle:'The vision result and the active transform use incompatible calibration versions.',scope:'Full configuration identifiers catch version 3 / 19 conflicts. Refusing the close costs an opportunity; recovery is measured separately.',tone:'warn'},
+ unknown_lineage:{name:'Unknown provenance',short:'A gap in the dependency chain',title:'An unknown is not a proof.',subtitle:'A processing stage cannot attest which original observation its output uses.',scope:'Conservative refusal lowers availability, even when the numeric estimate happens to be correct. Unknown evidence is kept visible.',tone:'warn'},
+ unmodeled_slip:{name:'Unmodeled motion',short:'The boundary of the model',title:'Good metadata can still miss.',subtitle:'The object makes an abrupt 30 mm movement outside the declared motion model.',scope:'This is a deliberate negative control: temporal checks cannot detect an unseen physical change. Both time-aligned methods can allow a wrong close.',tone:'caution'}
+};
+const METHODS={header_alignment:['Header alignment','CONVENTIONAL TIME CONTRACT'],latest_pose:['Latest-pose fusion','CURRENT POSE + DELAYED VISION'],gate_only:['Gate without repair','REJECTS MISALIGNED INPUTS']};
+const $=id=>document.getElementById(id);
+const keys=Object.keys(SCENARIOS);
+let scenario='cache_retimestamp',baseline='header_alignment',inspected='timelens',cursor=cfg.pick_time_s,playing=false,lastFrame=0,activeView='lab';
+const sample=(method)=>data.samples.find(x=>x.scenario===scenario&&x.method===method);
+const summary=(method)=>data.summary.find(x=>x.scenario===scenario&&x.method===method);
+const qnxEpisode=(sc,m)=>qnx.qnx_verified&&qnx.live_6proc_pipeline?qnx.live_6proc_pipeline.episodes.find(e=>e.scenario===sc&&e.method===m):null;
+const number=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const outcome=w=>!w.accepted?['block','CLOSE INHIBITED']:w.error_mm<=cfg.grasp_window_mm?['pass','CLOSE WITHIN WINDOW']:['fail','WRONG CLOSE'];
+
+function switchView(v){
+ activeView=v;
+ document.querySelectorAll('.viewtab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ ['lab','kev','tier0','mcp'].forEach(k=>{const p=$('panel-'+k);if(p)p.classList.toggle('active',k===v);});
+ if(v==='lab')drawAll();
+ if(v==='kev')drawKevSwimlane();
+}
+
+function initialize(){
+ $('scenarios').innerHTML=keys.map((k,i)=>`<button type="button" class="scenario" data-scenario="${k}"><span class="num">0${i+1}</span><b>${esc(SCENARIOS[k].name)}</b><small>${esc(SCENARIOS[k].short)}</small></button>`).join('');
+ $('scenarios').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;scenario=b.dataset.scenario;pause();cursor=cfg.pick_time_s;render();});
+ if($('viewbar'))$('viewbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.view)switchView(b.dataset.view);});
+ $('baseline').addEventListener('change',e=>{baseline=e.target.value;render();});
+ $('inspectTL').addEventListener('click',()=>{inspected='timelens';renderInspector();});
+ $('inspectBase').addEventListener('click',()=>{inspected='baseline';renderInspector();});
+ $('play').addEventListener('click',()=>{if(playing)pause();else{if(cursor>=cfg.duration_s)cursor=0;playing=true;lastFrame=0;$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause recorded run');requestAnimationFrame(tick);}});
+ $('scrubber').max=cfg.duration_s;$('scrubber').addEventListener('input',e=>{pause();cursor=Number(e.target.value);drawAll();});
+ $('jumpAction').addEventListener('click',()=>{pause();cursor=cfg.pick_time_s;drawAll();});
+ window.addEventListener('resize',()=>{drawAll();if(activeView==='kev')drawKevSwimlane();});
+ $('experimentTag').textContent=`${cfg.phase.toUpperCase()} · ${cfg.trials_per_cell} SEEDS / CELL`;
+ $('actionTime').textContent=`t = ${number(cfg.pick_time_s,3)} s`;
+ $('digest').textContent=`CONFIG SHA-256 · ${data.manifest_sha256.slice(0,18)}…`;
+ $('digest').title=data.manifest_sha256;
+ if($('qnxBadge')){
+  if(qnx.qnx_verified){
+   $('qnxBadge').className='hostbadge';
+   $('qnxBadge').innerHTML=`<i></i>QNX 8.0 VERIFIED · ${esc(qnx.live_6proc_pipeline.vision_deadlines.total_jobs)} RT JOBS · 0 DEADLINE MISSES`;
+  }else{
+   $('qnxBadge').className='hostbadge pending';
+   $('qnxBadge').innerHTML='<i></i>HOST SIMULATION · QNX RECEIPT NOT BUNDLED';
+  }
+ }
+ renderQnxViews();
+ initCounterfactual();
+ render();
+}
+
+function pause(){playing=false;lastFrame=0;$('play').textContent='▶';$('play').setAttribute('aria-label','Play recorded run');}
+function tick(ts){if(!playing)return;if(lastFrame)cursor=Math.min(cfg.duration_s,cursor+(ts-lastFrame)/1000);lastFrame=ts;drawAll();if(cursor>=cfg.duration_s)pause();else requestAnimationFrame(tick);}
+
+function renderScenarioQnxStrip(){
+ const el=$('qnxScenarioStrip');if(!el)return;
+ if(!qnx.qnx_verified){el.style.display='none';return;}
+ const qBase=qnxEpisode(scenario,baseline)||qnxEpisode(scenario,'header_alignment');
+ const qTl=qnxEpisode(scenario,'timelens');
+ const v=qnx.live_6proc_pipeline.vision_deadlines;
+ const lat=qnx.live_6proc_pipeline.core_eval_latency;
+ const fmtEp=ep=>{
+  if(!ep)return['—',''];
+  if(!ep.close_accepted)return[`INHIBITED (${number(ep.pick_error_mm,1)} mm)`,'warn'];
+  if(ep.hit)return[`HIT (${number(ep.pick_error_mm,2)} mm)`,'good'];
+  return[`WRONG CLOSE (${number(ep.pick_error_mm,1)} mm)`,'bad'];
+ };
+ const [bTxt,bCl]=fmtEp(qBase),[tTxt,tCl]=fmtEp(qTl);
+ el.innerHTML=[
+  ['QNX 8.0 Live · Baseline',bTxt,bCl],
+  ['QNX 8.0 Live · TimeLens',tTxt,tCl],
+  ['QNX Vision Deadlines',`${v.deadline_misses} / ${v.total_jobs} MISSES (max ${number(v.max_response_ms,1)} ms)`,'good'],
+  ['QNX ClockCycles() Core',`p50 ${number(lat.p50_ns/1000,2)} µs · min ${number(lat.min_ns/1000,2)} µs`,'good']
+ ].map(([k,val,c])=>`<div class="qnxpill"><small>${esc(k)}</small><strong class="${c}">${esc(val)}</strong></div>`).join('');
+}
+
+function render(){
+ const s=SCENARIOS[scenario];
+ document.querySelectorAll('.scenario').forEach(b=>{const active=b.dataset.scenario===scenario;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ $('caseTitle').textContent=s.title;$('caseSubtitle').textContent=s.subtitle;$('caseIndex').textContent=`0${keys.indexOf(scenario)+1} / 05`;
+ $('scope').textContent=s.scope;$('scope').className=`scope ${s.tone}`;
+ $('leftName').innerHTML=`${esc(METHODS[baseline][0])}<small>${esc(METHODS[baseline][1])}</small>`;
+ ['left','right'].forEach((side,i)=>{let q=summary(i?'timelens':baseline);$(side+'Stats').innerHTML=[['good',q.hits,'Hits'],['bad',q.misses,'Wrong closes'],['block',q.blocked,'Inhibited']].map(([c,n,label])=>`<div class="stat ${c}"><strong>${n}<span class="denom"> / ${q.n}</span></strong><span>${label}</span></div>`).join('');$(side+'Recovery').textContent=`Recovery check: ${q.recovered}/${q.n} within window at ${number(cfg.recovery_check_time_s,2)} s`;});
+ $('replayMeta').textContent=`Illustrative seed ${sample('timelens').seed} · aggregates above include ${summary('timelens').n} seeds`;
+ $('faultInterval').textContent=scenario==='clean'?'Clean inputs throughout':scenario==='unmodeled_slip'?'Unmodeled displacement: 1.48–1.60 s':`Injected fault: ${number(cfg.fault_interval_s[0],2)}–${number(cfg.fault_interval_s[1],2)} s`;
+ const misses=summary(baseline).modeled_deadline_misses+summary('timelens').modeled_deadline_misses;
+ const qnxMissTxt=qnx.qnx_verified?` · QNX TARGET: ${qnx.live_6proc_pipeline.vision_deadlines.deadline_misses}/${qnx.live_6proc_pipeline.vision_deadlines.total_jobs} MISSES`:'';
+ $('deadline').textContent=`HOST MODEL: ${misses} MISSES · ${cfg.vision_deadline_ms} ms BUDGET${qnxMissTxt}`;
+ renderScenarioQnxStrip();renderInspector();drawAll();
+}
+
+function renderInspector(){
+ const w=sample(inspected==='timelens'?'timelens':baseline).witness,[cl,label]=outcome(w);
+ $('inspectTL').classList.toggle('active',inspected==='timelens');$('inspectBase').classList.toggle('active',inspected==='baseline');
+ $('actionResult').className=`action-result ${cl}`;$('actionResult').textContent=label;
+ const age=(w.action_s-w.capture_s)*1000,headerAge=(w.action_s-w.header_s)*1000;
+ const items=[['Original capture',`${number(w.capture_s,6)} s`],['Published header',`${number(w.header_s,6)} s`],['Header age',`${number(headerAge,2)} ms`],['Actual observation age',`${number(age,2)} ms`,age>cfg.observation_age_budget_ms?'emph':''],['Pose queried at',`${number(w.pose_query_s,6)} s`,'line'],['Pose support',w.pose_support_s?`${number(w.pose_support_s[0],3)} → ${number(w.pose_support_s[1],3)} s`:'—'],['Calibration / active',`${w.camera_calib} / ${w.active_calib}`],['Original frame',`#${w.frame_seq}`],['Gripper error',`${number(w.error_mm,2)} mm`,'line'],['Motion estimate bound',`${number(w.bound_mm,2)} mm`]];
+ $('facts').innerHTML=items.map(([k,v,c=''])=>`<div class="${c}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+ $('reasonTags').innerHTML=w.reasons.map(r=>`<span class="reason ${r==='PASS'?'':'warn'}">${esc(r)}</span>`).join('');
+ $('dag').innerHTML=`<div class="dagparents"><div class="node">CAMERA<small>#${w.frame_seq}</small></div><div class="node">POSE<small>${number(w.pose_query_s,3)} s</small></div><div class="node">BELT<small>#${w.frame_seq}</small></div></div><div class="dagjoin"></div><div class="node decision">${esc(w.lineage.decision)}<small>${w.accepted?'PERMITTED':'INHIBITED'}</small></div>`;
+ const extra=scenario==='unmodeled_slip'?'A valid time contract is compatible with a wrong physical prediction. The 30 mm unseen jump breaks this model.':scenario==='unknown_lineage'?'The estimate may be correct, yet the evidence is incomplete. Refusal is an availability tradeoff, not a successful pick.':scenario==='clean'?'The pose must describe the capture moment before predicting the object to the action moment.':scenario==='calibration_mix'?'Mixing full calibration IDs is detected. Updating both inputs to the same stale ID would still fail the active-version check.':'Refreshing a message header does not refresh the payload’s original observation. The old source time survives the relay.';
+ $('inspectExtra').innerHTML=`<b>What this record establishes</b>${esc(extra)}`;
+}
+
+function snapshot(method){const trace=sample(method).trace;let i=Math.round(cursor/(trace[1].t-trace[0].t));return trace[Math.max(0,Math.min(trace.length-1,i))];}
+function drawAll(){
+ $('time').textContent=number(cursor,3);$('scrubber').value=cursor;
+ drawScene('left',snapshot(baseline));drawScene('right',snapshot('timelens'));
+}
+function drawScene(side,r){
+ const el=$(side+'Canvas'),rect=el.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=rect.width,h=rect.height;
+ if(!w||!h)return;if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}
+ const c=el.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const small=w<245,ink='#273c33',teal='#12857b',coral='#cf6553',amber='#b78232';
+ const y=Math.min(126,h-102),margin=small?15:25,span=.64,xmin=r.object-span*.5,xmax=xmin+span;
+ const X=v=>margin+(v-xmin)/(xmax-xmin)*(w-2*margin),bounded=v=>Math.max(9,Math.min(w-9,X(v)));
+ const obj=X(r.object),arm=bounded(r.gripper),target=r.target==null?null:bounded(r.target);
+ c.fillStyle='#fbfcf8';c.fillRect(0,0,w,h);
+ for(let i=Math.ceil(xmin/.1);i<=Math.floor(xmax/.1);i++){const px=X(i*.1);c.strokeStyle='#e8ede2';c.lineWidth=1;c.beginPath();c.moveTo(px,20);c.lineTo(px,h-34);c.stroke();c.fillStyle='#91a08e';c.font='8px monospace';c.textAlign='center';c.fillText((i*.1).toFixed(1),px,h-17);}
+ c.fillStyle='#a2ad9e';c.font='8px monospace';c.textAlign='right';c.fillText('WORLD x / m',w-margin,h-3);
+ c.fillStyle='#e5eadd';c.fillRect(-2,y,w+4,43);c.strokeStyle='#cbd4c1';c.lineWidth=1;c.strokeRect(-2,y,w+4,43);
+ c.save();c.beginPath();c.rect(0,y,w,43);c.clip();c.strokeStyle='#d5ddcc';
+ const offset=(cursor*35)%27;for(let x=-45+offset;x<w+45;x+=27){c.beginPath();c.moveTo(x,y+43);c.lineTo(x+21,y);c.stroke();}c.restore();
+ c.fillStyle='#8d9d84';c.font='8px sans-serif';c.textAlign='left';c.fillText('CONVEYOR →',margin,y+57);
+ c.strokeStyle='#d3dccb';c.lineWidth=7;c.beginPath();c.moveTo(0,53);c.lineTo(w,53);c.stroke();
+ const color=!r.accepted?amber:(r.error_mm>cfg.grasp_window_mm?coral:teal);
+ c.strokeStyle=ink;c.lineWidth=4;c.beginPath();c.moveTo(arm,54);c.lineTo(arm,y-25);c.stroke();
+ c.fillStyle=ink;c.fillRect(arm-12,45,24,15);c.fillStyle=color;c.fillRect(arm-8,48,16,3);
+ c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(arm-10,y-26);c.lineTo(arm-10,y-8);c.lineTo(arm-5,y-3);c.moveTo(arm+10,y-26);c.lineTo(arm+10,y-8);c.lineTo(arm+5,y-3);c.stroke();
+ if(target!==null){c.save();c.strokeStyle=coral;c.lineWidth=1.4;c.setLineDash([4,3]);c.strokeRect(target-13,y+2,26,29);c.beginPath();c.moveTo(target,y-42);c.lineTo(target,y+45);c.stroke();c.restore();}
+ c.fillStyle='#1b8a7f';c.fillRect(obj-11,y+6,22,22);c.fillStyle='#a9e0cb';c.fillRect(obj-8,y+9,16,4);
+ c.strokeStyle='#f8fbf5';c.lineWidth=1;c.strokeRect(obj-11,y+6,22,22);
+ if(Math.abs(arm-obj)>4){c.strokeStyle=color;c.lineWidth=1;c.beginPath();c.moveTo(Math.min(arm,obj),y+78);c.lineTo(Math.max(arm,obj),y+78);c.moveTo(arm,y+74);c.lineTo(arm,y+82);c.moveTo(obj,y+74);c.lineTo(obj,y+82);c.stroke();}
+ c.textAlign='center';c.font=`${small?'8':'9'}px monospace`;c.fillStyle=color;c.fillText(!r.accepted?'CLOSE INHIBITED':`${number(r.error_mm,1)} mm offset`,w/2,24);
+ if(X(r.gripper)<9||X(r.gripper)>w-9){c.fillStyle=ink;c.font='8px monospace';c.textAlign=X(r.gripper)<9?'left':'right';c.fillText(X(r.gripper)<9?'← axis off view':'axis off view →',X(r.gripper)<9?5:w-5,79);}
+ const cl=!r.accepted?'block':r.error_mm>cfg.grasp_window_mm?'fail':'pass';
+ $(side+'Status').className=`status ${cl}`;$(side+'Status').textContent=r.state;
+ $(side+'Error').textContent=`${number(r.error_mm,1)} mm`;
+}
+
+function renderQnxViews(){
+ if(!qnx.qnx_verified)return;
+ const lp=qnx.live_6proc_pipeline,vd=lp.vision_deadlines,lat=lp.core_eval_latency,rec=lp.kev_reconciliation;
+ const tr=qnx.kev_traces.pipeline_cache;
+ if($('kevKpis')){
+  $('kevKpis').innerHTML=[
+   ['QNX 8.0 Target OS',qnx.target_uname.split(' ').slice(0,3).join(' '),'teal',`${qnx.target_uname.split(' ').slice(-2).join(' ')} · procnto-smp-instr`],
+   ['Real Vision Deadlines',`${vd.deadline_misses} / ${vd.total_jobs}`,'teal',`0 misses vs ${vd.deadline_ms} ms budget · max ${number(vd.max_response_ms,2)} ms`],
+   ['Core Check (ClockCycles)',`${number(lat.p50_ns/1000,2)} µs p50`,'teal',`min ${number(lat.min_ns/1000,2)} µs · p95 ${number(lat.p95_ns/1000,2)} µs · n=${lat.samples}`],
+   ['.kev ↔ JSONL Coverage',`${Math.round((rec.application_tick_coverage||1)*100)}% (${rec.matched_kev_eval_seqs}/${rec.jsonl_trace_ticks})`,'teal',`close seq #${rec.close_attempt_seq} in .kev · ${tr.total_trace_lines.toLocaleString()} lines · ${rec.buffer_drop_lines} drops · SHM ${lp.shm_ring_exported_events}/${lp.shm_ring_exported_events}`]
+  ].map(([k,v,c,sub])=>`<div class="card kpi"><div class="eyebrow">${esc(k)}</div><strong class="${c}">${esc(v)}</strong><small>${esc(sub)}</small></div>`).join('');
+ }
+ if($('prioTable')&&tr&&tr.timelens_processes){
+  $('prioTable').querySelector('tbody').innerHTML=tr.timelens_processes.map(p=>`<tr><td class="mono">${p.pid}</td><td class="mono">${esc(p.name)}</td><td class="mono">[${p.observed_priorities.join(' → ')}]</td><td><span class="pill ${p.priority_inheritance_observed?'good':'info'}">${p.priority_inheritance_observed?'INHERITED':'FIXED PRIO'}</span></td></tr>`).join('');
+ }
+ if($('liveMatrixTable')){
+  $('liveMatrixTable').querySelector('tbody').innerHTML=lp.episodes.map(e=>{
+   const tag=!e.close_accepted?['warn','INHIBITED']:e.hit?['good','HIT']:['bad','WRONG CLOSE'];
+   return `<tr><td class="mono">${esc(e.scenario)}</td><td class="mono">${esc(e.method)}</td><td><span class="pill ${tag[0]}">${tag[1]}</span></td><td class="mono">${number(e.pick_error_mm,2)} mm</td><td class="mono">0 / 62</td><td class="mono">${e.eval_min_ns>0?number(e.eval_min_ns/1000,2)+' µs':'—'}</td></tr>`;
+  }).join('');
+ }
+ if($('tier0Meta')){
+  const t0=qnx.tier0_interposer;
+  $('tier0Meta').innerHTML=`<strong>Mechanism:</strong> ${esc(t0.mechanism)}<br><strong>Unmodified legacy binary SHA-256:</strong> ${esc(t0.legacy_binary_sha256||'—')}<br><strong>Captured .kev EV_TL_TIER0_INTERCEPT markers:</strong> ${t0.kev_intercept_events}`;
+ }
+ if($('tier0Table')){
+  $('tier0Table').querySelector('tbody').innerHTML=qnx.tier0_interposer.events.map(e=>{
+   const cls=e.action==='FORWARD_PASS'?'good':e.action==='ENVELOPE_CLAMPED'?'warn':'bad';
+   return `<tr><td class="mono">#${e.seq}</td><td class="mono">${e.caller_pid}</td><td class="mono">${number(e.gap_ms,1)} ms</td><td class="mono">${e.raw_vel_mps===null?'NaN':number(e.raw_vel_mps,2)+' m/s'}</td><td class="mono">${number(e.out_vel_mps,3)} m/s</td><td class="mono">${e.raw_close}→${e.out_close}</td><td><span class="pill ${cls}">${esc(e.action)}</span></td></tr>`;
+  }).join('');
+ }
+ if($('nativeTable')){
+  const cases=qnx.native_smoke.cases||[];
+  $('nativeTable').querySelector('tbody').innerHTML=cases.map(c=>{
+   const ok=c.case==='healthy'?(c.simulated_commit===1&&c.reasons===0):c.case==='cancel'?(c.outcome==='no_reply'):(c.simulated_commit===0&&c.reasons>0);
+   return `<tr><td class="mono">${esc(c.case)}</td><td class="mono">#${c.request_id}</td><td class="mono">${c.reasons!=null?'0x'+c.reasons.toString(16):'errno '+c.transport_errno}</td><td class="mono">${c.simulated_commit!=null?c.simulated_commit:'—'}</td><td class="mono">${c.core_eval_cycles!=null?c.core_eval_cycles:'—'}</td><td><span class="pill ${ok?'good':'bad'}">${ok?'PASS':'FAIL'}</span></td></tr>`;
+  }).join('');
+ }
+ if($('nativeReconcileBox')){
+  const r=qnx.native_smoke.reconciliation;
+  $('nativeReconcileBox').innerHTML=`<strong>Native .kev Reconciliation:</strong> ${r.matched_in_kev_request_ids.length}/${r.expected_staged_request_ids.length} staged request IDs (${Math.round(r.match_ratio*100)}%) correlated in <code style="font:10px var(--mono)">timelens-native.kev</code> · 50 ms delay fault injection properly rejected with <code style="font:10px var(--mono)">TLQ_R_EXPIRED</code> (0 commits) · <code style="font:10px var(--mono)">motion_replay_qnx</code> 20/20 cells match Python (max diff <code style="font:10px var(--mono)">≤4.45e-13 mm</code>).`;
+ }
+ if($('mcpTranscript')){
+  $('mcpTranscript').textContent=
+`// Agent → timelens-mcp (JSON-RPC 2.0 stdio, rt_control_loop_ai: false)
+→ tools/call: timelens_inspect_action(
+    {scenario:"cache_retimestamp", method:"timelens", source:"qnx_live"})
+← root_cause_category: "RETIMESTAMPED_STALE_CACHE"
+   decoded_reasons: ["PREDICTION_HORIZON","OBSERVATION_AGE","TARGET_TIME","UNCERTAINTY_BUDGET"]
+   qnx_vision_deadlines: 0 / 744 misses (max ${number(vd.max_response_ms,2)} ms < 75 ms), 0 / 884 ctrl misses
+   primary_code_reference: "qnx/tl_pipeline.c:run_relay"
+
+→ tools/call: timelens_correlate_kev({trace:"pipeline_cache"})
+← total_trace_lines: ${tr.total_trace_lines}, buffer_drop_lines: 0, coverage: ${rec.matched_kev_eval_seqs}/${rec.jsonl_trace_ticks} (100%)
+   close_attempt_seq: #${rec.close_attempt_seq} captured in .kev (INHIBITED)
+   server_priorities: tl_actuator_rm [45→50→55], tl_pose_rm [50→55], tl_cache_relay [45→50]`;
+ }
+}
+
+function drawKevSwimlane(){
+ const el=$('kevCanvas');if(!el||!qnx.qnx_verified)return;
+ const tr=qnx.kev_traces.pipeline_cache;if(!tr||!tr.swimlane||!tr.swimlane.length)return;
+ const rect=el.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=rect.width||900,h=rect.height||310;
+ el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
+ const c=el.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const lanes=['tl_actuator_rm','tl_pose_rm','tl_pose_pub','tl_controller','tl_vision_node','tl_cache_relay','tl_exporter','USREVENT'];
+ const padL=126,padR=20,padT=24,padB=28,laneH=(h-padT-padB)/lanes.length;
+ const times=tr.swimlane.map(x=>x.t_ms);
+ const tMin=Math.min(...times),tMax=Math.max(...times)+0.1;
+ const X=t=>padL+(t-tMin)/(tMax-tMin)*(w-padL-padR);
+ c.fillStyle='#fbfcf8';c.fillRect(0,0,w,h);
+ lanes.forEach((name,i)=>{
+  const y=padT+i*laneH;
+  c.fillStyle=i%2?'#f4f7f2':'#fbfcf8';c.fillRect(padL,y,w-padL-padR,laneH);
+  c.strokeStyle='#e5ebe1';c.beginPath();c.moveTo(padL,y+laneH);c.lineTo(w-padR,y+laneH);c.stroke();
+  c.fillStyle=name==='USREVENT'?'#ac6a12':'#2a3c38';c.font='10px monospace';c.textAlign='right';c.fillText(name,padL-10,y+laneH/2+4);
+ });
+ // Time ticks
+ for(let i=0;i<=5;i++){
+  const t=tMin+(tMax-tMin)*i/5,x=X(t);
+  c.strokeStyle='#e8ede4';c.beginPath();c.moveTo(x,padT);c.lineTo(x,h-padB);c.stroke();
+  c.fillStyle='#7c8a84';c.font='9px monospace';c.textAlign='center';c.fillText(`${t.toFixed(1)} ms`,x,h-10);
+ }
+ tr.swimlane.forEach(ev=>{
+  const x=X(ev.t_ms);
+  if(ev.kind==='run'&&ev.proc){
+   const idx=lanes.indexOf(ev.proc);if(idx<0)return;
+   const y=padT+idx*laneH+6;
+   c.fillStyle=ev.prio>=55?'#0a6d68':ev.prio>=50?'#159088':ev.prio>=45?'#43a89e':'#8ea19c';
+   c.fillRect(x,y,5,laneH-12);
+  }else if(ev.kind==='user'){
+   const idx=lanes.indexOf('USREVENT');
+   const y=padT+idx*laneH+laneH/2;
+   const col=ev.event_id===36?'#ac6a12':ev.event_id===35?'#0c817c':ev.event_id===34?'#ce5b47':'#2667a8';
+   c.strokeStyle=col;c.globalAlpha=.25;c.beginPath();c.moveTo(x,padT);c.lineTo(x,h-padB);c.stroke();c.globalAlpha=1;
+   c.fillStyle=col;c.beginPath();c.arc(x,y,4.2,0,Math.PI*2);c.fill();
+  }
+ });
+ c.fillStyle='#5c6e67';c.font='9px monospace';c.textAlign='left';
+ c.fillText(`WINDOW [${tMin.toFixed(1)} ms .. ${tMax.toFixed(1)} ms] · QNX 8.0 SMP 4-CORE TRACE`,padL,14);
+}
+
+function initCounterfactual(){
+ const age=$('cfAge'),skew=$('cfSkew'),calA=$('cfCalA'),calB=$('cfCalB'),unv=$('cfUnver');
+ if(!age)return;
+ const evalCf=()=>{
+  const a=Number(age.value),s=Number(skew.value),cA=Number(calA.value),cB=Number(calB.value),u=unv.checked;
+  $('cfAgeVal').textContent=`${a} ms`;$('cfSkewVal').textContent=`${s.toFixed(1)} ms`;
+  $('cfCalAVal').textContent=`v${cA}`;$('cfCalBVal').textContent=`v${cB}`;
+  const rs=[];
+  if(u)rs.push('UNVERIFIED');
+  if(cA!==cB||cA!==3||cB!==3)rs.push('CALIBRATION');
+  if(s>2.0)rs.push('ALIGNMENT');
+  if(a>130.0)rs.push('OBSERVATION_AGE');
+  const h=a/1000,boundMm=(0.0008+0.008*h+0.5*0.35*h*h+0.35*0.001+0.002)*1000;
+  if(boundMm>8.0)rs.push('UNCERTAINTY_BUDGET');
+  const ok=rs.length===0;
+  $('cfVerdict').className=`action-result ${ok?'pass':'block'}`;
+  $('cfVerdict').textContent=ok?'PERMIT_ACTION · within temporal & kinematic budget':'INHIBIT_AND_SAFE_BRAKE · slew-limited stop (4.0 m/s²)';
+  $('cfFacts').innerHTML=[
+   ['Observation age budget',`${a.toFixed(1)} / 130.0 ms`,a>130?'emph':''],
+   ['State skew budget',`${s.toFixed(1)} / 2.0 ms`,s>2?'emph':''],
+   ['Calibration flat-join',cA===cB&&cA===3?'v3 == v3 (canonical)':'CONFLICT (canonical top 0)',cA!==cB||cA!==3?'emph':''],
+   ['Kinematic bound E(h)',`${boundMm.toFixed(2)} / 8.00 mm`,boundMm>8?'emph':'']
+  ].map(([k,v,cl])=>`<div class="${cl}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('cfReasons').innerHTML=(rs.length?rs:['PASS']).map(r=>`<span class="reason ${r==='PASS'?'':'warn'}">${esc(r)}</span>`).join('');
+ };
+ [age,skew,calA,calB,unv].forEach(el=>el.addEventListener('input',evalCf));
+ [calA,calB,unv].forEach(el=>el.addEventListener('change',evalCf));
+ evalCf();
+}
+
+initialize();
+</script>
+</body>
+</html>

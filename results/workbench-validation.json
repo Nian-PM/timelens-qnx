@@ -1,0 +1,12 @@
+{
+  "kind": "JavaScript executed with DOM and canvas test doubles",
+  "status": "PASS",
+  "checks": 92,
+  "scenarios": 5,
+  "baseline_methods": 3,
+  "views": 4,
+  "qnx_evidence_bundled": true,
+  "playback_logic": "PASS",
+  "scrubber_logic": "PASS",
+  "external_dependencies": 0
+}

@@ -1,0 +1,571 @@
+{
+  "seed": 10000,
+  "environment": "exogenous sensor input for independent logical-time controller integration",
+  "qnx_executed": false,
+  "config": {
+    "schema": 1,
+    "environment": "host-logical-time-1d-simulation",
+    "qnx_executed": false,
+    "dt_s": 0.002,
+    "duration_s": 3.0,
+    "camera_hz": 30,
+    "pose_hz": 500,
+    "vision_workers": 2,
+    "vision_latency_ms_range": [
+      52,
+      58
+    ],
+    "vision_deadline_ms": 75,
+    "control_hz": 500,
+    "modeled_action_delay_s": 0.0,
+    "grasp_window_mm": 8,
+    "pick_time_s": 1.5,
+    "recovery_check_time_s": 2.75,
+    "fault_interval_s": [
+      1.0,
+      1.9
+    ],
+    "max_velocity_mps": 1.5,
+    "max_acceleration_mps2": 4.0,
+    "controller_kp": 18.0,
+    "controller": "velocity feedforward plus error feedback, limited by relative stopping distance",
+    "observation_age_budget_ms": 130,
+    "prediction_horizon_budget_ms": 125,
+    "max_state_skew_ms": 2,
+    "pose_gap_budget_ms": 4,
+    "recovery_distinct_frames": 3,
+    "bounded_error": {
+      "base_m": 0.0008,
+      "velocity_error_mps": 0.008,
+      "acceleration_mps2": 0.35,
+      "actuation_time_error_s": 0.001,
+      "servo_reserve_m": 0.002
+    },
+    "development_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "evaluation_seeds_start": 10000,
+    "methods": [
+      "latest_pose",
+      "header_alignment",
+      "gate_only",
+      "timelens"
+    ],
+    "scenarios": [
+      "clean",
+      "cache_retimestamp",
+      "calibration_mix",
+      "unknown_lineage",
+      "unmodeled_slip"
+    ],
+    "limitations": [
+      "No QNX scheduler measured",
+      "No camera images or contact mechanics",
+      "Truth is simulator-only and is never passed to TimeLens checker",
+      "Deterministic seeds sample this declared model, not field reliability"
+    ]
+  },
+  "files": [
+    {
+      "scenario": "clean",
+      "file": "clean.csv",
+      "rows": 1501,
+      "sha256": "ed4cc94f8482844272564626a99ab6dd5ac84160a5fe97c54ad2017a69ba1754"
+    },
+    {
+      "scenario": "cache_retimestamp",
+      "file": "cache_retimestamp.csv",
+      "rows": 1501,
+      "sha256": "486cf254d3e6c064aa510bc97dddef7c67467b4c123ff3d6389991e63e95268c"
+    },
+    {
+      "scenario": "calibration_mix",
+      "file": "calibration_mix.csv",
+      "rows": 1501,
+      "sha256": "33a0724ead6f7a6d286644a1ac8c0e6da512d73dec8796e9533c6d4170177434"
+    },
+    {
+      "scenario": "unknown_lineage",
+      "file": "unknown_lineage.csv",
+      "rows": 1501,
+      "sha256": "dede4e94b008d2bda21c8669a33bc5f0ff7ce53562f65f4d4186d196bd52a7b2"
+    },
+    {
+      "scenario": "unmodeled_slip",
+      "file": "unmodeled_slip.csv",
+      "rows": 1501,
+      "sha256": "97d6246ec7dd77ca5f6cb3e87b29a59389444bbc48aec43aaa371b6fccaee9ba"
+    }
+  ],
+  "python_reference": [
+    {
+      "seed": 10000,
+      "scenario": "clean",
+      "method": "latest_pose",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 44.74180453410115,
+      "recovered": false,
+      "recovery_error_mm": 44.434060692217116,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "clean",
+      "method": "header_alignment",
+      "close": true,
+      "hit": true,
+      "miss": false,
+      "blocked": false,
+      "pick_error_mm": 0.41483259446584153,
+      "recovered": true,
+      "recovery_error_mm": 0.02507784096184018,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "clean",
+      "method": "gate_only",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 684.2666101644431,
+      "recovered": false,
+      "recovery_error_mm": 981.5182379126676,
+      "ready": 1401,
+      "accepted": 0,
+      "rejected": 1401,
+      "false_reject": 1401,
+      "max_command_accel_mps2": 0.0,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "ALIGNMENT": 1401,
+        "TARGET_TIME": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "clean",
+      "method": "timelens",
+      "close": true,
+      "hit": true,
+      "miss": false,
+      "blocked": false,
+      "pick_error_mm": 0.41483962737587365,
+      "recovered": true,
+      "recovery_error_mm": 0.02507784096184018,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "cache_retimestamp",
+      "method": "latest_pose",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 144.96987423109664,
+      "recovered": false,
+      "recovery_error_mm": 44.43545151614092,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "cache_retimestamp",
+      "method": "header_alignment",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 145.1341080097589,
+      "recovered": true,
+      "recovery_error_mm": 0.02563702758262565,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "cache_retimestamp",
+      "method": "gate_only",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 684.2666101644431,
+      "recovered": false,
+      "recovery_error_mm": 981.5182379126676,
+      "ready": 1401,
+      "accepted": 0,
+      "rejected": 1401,
+      "false_reject": 0,
+      "max_command_accel_mps2": 0.0,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "ALIGNMENT": 1401,
+        "TARGET_TIME": 1401,
+        "OBSERVATION_AGE": 450,
+        "UNCERTAINTY_BUDGET": 450
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "cache_retimestamp",
+      "method": "timelens",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 111.49648671418588,
+      "recovered": true,
+      "recovery_error_mm": 0.0070525546043143095,
+      "ready": 1401,
+      "accepted": 923,
+      "rejected": 478,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 923,
+        "PREDICTION_HORIZON": 450,
+        "OBSERVATION_AGE": 450,
+        "TARGET_TIME": 450,
+        "UNCERTAINTY_BUDGET": 450,
+        "WAIT_DISTINCT_FRAMES": 28
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "calibration_mix",
+      "method": "latest_pose",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 84.58597596501616,
+      "recovered": false,
+      "recovery_error_mm": 44.431897471997495,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "calibration_mix",
+      "method": "header_alignment",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 39.557672679108926,
+      "recovered": true,
+      "recovery_error_mm": 0.025120646522047707,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "calibration_mix",
+      "method": "gate_only",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 684.2666101644431,
+      "recovered": false,
+      "recovery_error_mm": 981.5182379126676,
+      "ready": 1401,
+      "accepted": 0,
+      "rejected": 1401,
+      "false_reject": 0,
+      "max_command_accel_mps2": 0.0,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "ALIGNMENT": 1401,
+        "TARGET_TIME": 1401,
+        "CALIBRATION": 478
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "calibration_mix",
+      "method": "timelens",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 111.49648671418588,
+      "recovered": true,
+      "recovery_error_mm": 0.14686671547403662,
+      "ready": 1401,
+      "accepted": 890,
+      "rejected": 511,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 890,
+        "CALIBRATION": 478,
+        "TARGET_TIME": 478,
+        "WAIT_DISTINCT_FRAMES": 33
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unknown_lineage",
+      "method": "latest_pose",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 44.74180453410115,
+      "recovered": false,
+      "recovery_error_mm": 44.434060692217116,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unknown_lineage",
+      "method": "header_alignment",
+      "close": true,
+      "hit": true,
+      "miss": false,
+      "blocked": false,
+      "pick_error_mm": 0.41483259446584153,
+      "recovered": true,
+      "recovery_error_mm": 0.02507784096184018,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unknown_lineage",
+      "method": "gate_only",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 684.2666101644431,
+      "recovered": false,
+      "recovery_error_mm": 981.5182379126676,
+      "ready": 1401,
+      "accepted": 0,
+      "rejected": 1401,
+      "false_reject": 0,
+      "max_command_accel_mps2": 0.0,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "ALIGNMENT": 1401,
+        "TARGET_TIME": 1401,
+        "UNVERIFIED": 450
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unknown_lineage",
+      "method": "timelens",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 111.49648671418588,
+      "recovered": true,
+      "recovery_error_mm": 0.0070525546043143095,
+      "ready": 1401,
+      "accepted": 923,
+      "rejected": 478,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 923,
+        "UNVERIFIED": 450,
+        "TARGET_TIME": 450,
+        "WAIT_DISTINCT_FRAMES": 28
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unmodeled_slip",
+      "method": "latest_pose",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 14.74180453410112,
+      "recovered": false,
+      "recovery_error_mm": 44.434312986716186,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unmodeled_slip",
+      "method": "header_alignment",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 30.414832594465867,
+      "recovered": true,
+      "recovery_error_mm": 0.025078066564931945,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unmodeled_slip",
+      "method": "gate_only",
+      "close": false,
+      "hit": false,
+      "miss": false,
+      "blocked": true,
+      "pick_error_mm": 714.2666101644431,
+      "recovered": false,
+      "recovery_error_mm": 981.5182379126676,
+      "ready": 1401,
+      "accepted": 0,
+      "rejected": 1401,
+      "false_reject": 0,
+      "max_command_accel_mps2": 0.0,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "ALIGNMENT": 1401,
+        "TARGET_TIME": 1401
+      }
+    },
+    {
+      "seed": 10000,
+      "scenario": "unmodeled_slip",
+      "method": "timelens",
+      "close": true,
+      "hit": false,
+      "miss": true,
+      "blocked": false,
+      "pick_error_mm": 30.4148396273759,
+      "recovered": true,
+      "recovery_error_mm": 0.025078066564931945,
+      "ready": 1401,
+      "accepted": 1401,
+      "rejected": 0,
+      "false_reject": 0,
+      "max_command_accel_mps2": 4.0000000000000036,
+      "modeled_vision_deadline_misses": 0,
+      "max_modeled_response_ms": 57.87809045297254,
+      "reasons": {
+        "PASS": 1401
+      }
+    }
+  ]
+}

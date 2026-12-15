@@ -1,0 +1,14 @@
+./build/test_core
+[PASS] 64-byte ABI; 3/19 conflict with canonical top
+[PASS] 200,000 seeded triples: commutative, associative, idempotent, alias-safe
+[PASS] wrong-time fusion remains rejected through later prediction
+[PASS] 20ms support is legal with 20ms gap policy; 10ms policy rejects it
+[PASS] interpolation rejects unavailable future support, nonbrackets, and wrong source
+[PASS] repeated prediction cannot reset total horizon; backward prediction rejected
+[PASS] 55ms normal latency passes 85ms policy; stale relay ignores fresh envelope
+[PASS] gate checks required sources and active calibration/session/clock/config
+[PASS] malformed version/ranges/flags/nulls fail closed; unknown ancestry sticky
+[PASS] uint64 boundaries handled without subtraction wraparound
+CONTROL stopping_steps=125 stopping_time_s=0.250 stopping_distance_m=0.125000
+[PASS] 100,000 slew cases plus 1m/s stop: 250ms, 125mm in ideal model
+RESULT groups=11 assertions=1200329 status=PASS seed=0x2c091ecf1dec2026

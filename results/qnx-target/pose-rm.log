@@ -1,0 +1,2 @@
+tl_pose_rm ready: path=/dev/timelens/pose pid=2502679 procmgr_ability_rc=0
+tl_pose_rm exit: interp=737 latest=165

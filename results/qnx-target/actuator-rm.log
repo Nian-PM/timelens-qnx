@@ -1,0 +1,2 @@
+tl_actuator_rm ready: path=/dev/timelens/actuator pid=2502678 cps=3687265246 procmgr_ability_rc=0
+tl_actuator_rm exit: evals=884 commits=723 inhibits=161 legacy_writes=8 ring_dropped=0

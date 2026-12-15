@@ -1,0 +1,24 @@
+{
+  "kind": "Actual Chromium browser verification",
+  "status": "PASS",
+  "views_verified": [
+    "lab",
+    "kev",
+    "tier0",
+    "mcp"
+  ],
+  "scenarios": 5,
+  "baseline_methods": 3,
+  "playback": "PASS",
+  "viewports": [
+    [
+      1440,
+      960
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "page_errors": []
+}

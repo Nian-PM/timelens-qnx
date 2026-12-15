@@ -1,0 +1,12 @@
+{"scenario":"clean","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":62.602}
+{"scenario":"clean","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":61.048}
+{"scenario":"clean","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":65.754}
+{"scenario":"clean","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":61.388}
+{"scenario":"cache_retimestamp","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":62.960}
+{"scenario":"cache_retimestamp","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":63.941}
+{"scenario":"calibration_mix","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":66.060}
+{"scenario":"calibration_mix","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":66.428}
+{"scenario":"unknown_lineage","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":62.226}
+{"scenario":"unknown_lineage","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":62.226}
+{"scenario":"unmodeled_slip","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":63.000}
+{"scenario":"unmodeled_slip","vision_released":62,"vision_jobs":62,"vision_dropped_overwritten":0,"vision_deadline_ms":75,"vision_deadline_misses":0,"max_vision_response_ms":64.074}
