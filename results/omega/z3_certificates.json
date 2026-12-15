@@ -1,0 +1,551 @@
+{
+  "schema": "timelens-omega-z3-certificates-v2",
+  "z3_version": "5.5.0",
+  "library_version": 2,
+  "model_version": 2,
+  "poly_dim": 4,
+  "poly_faces": 12,
+  "farkas_scale": 1024,
+  "delta_response_ticks": 2,
+  "delta_response_ms": 20,
+  "delayed_rupture_reachability_model": {
+    "dt_num": 1,
+    "dt_den": 50,
+    "dz_eps_um": 1000,
+    "dvz_um_s": 25000,
+    "dy_um": 2000,
+    "dfz_lo_mN": -1000,
+    "dfz_hi_mN": 4000
+  },
+  "delayed_rupture_primitives_verified": 9,
+  "clearance_obligation_timeout_guard": true,
+  "primitive_count": 12,
+  "total_z3_transition_pairs_checked": 432,
+  "total_verified_transitions": 85,
+  "non_diagonal_farkas_witness_count": 1,
+  "generated_contracts_sha256": "9cc98cd6fb0b86328a200d58c0569f3c5f0efeae655165aa8b252e919e22f46d",
+  "compatibility_table_sha256": "0d47a472bd8636f437fb120161b545a5f71b6cb27ba74abd40d487a384f8a0f0",
+  "primitives": [
+    {
+      "prim_id": 0,
+      "name": "PRIM_APPROACH_FAST",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 15,
+      "nominal_duration_ticks": 20,
+      "max_duration_ticks": 30,
+      "wcet_us": 35,
+      "deadline_extension_ms": 18,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 1,
+      "name": "PRIM_APPROACH_ELASTIC",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 25,
+      "nominal_duration_ticks": 35,
+      "max_duration_ticks": 45,
+      "wcet_us": 38,
+      "deadline_extension_ms": 55,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 2,
+      "name": "PRIM_APPROACH_CAUTIOUS",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 35,
+      "nominal_duration_ticks": 50,
+      "max_duration_ticks": 65,
+      "wcet_us": 38,
+      "deadline_extension_ms": 95,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 3,
+      "name": "PRIM_TACTILE_PROBE",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 30,
+      "nominal_duration_ticks": 55,
+      "max_duration_ticks": 80,
+      "wcet_us": 45,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 4,
+      "name": "PRIM_ALIGN_SHIFT",
+      "is_invariant_terminal": false,
+      "requires_clearance": true,
+      "min_duration_ticks": 15,
+      "nominal_duration_ticks": 25,
+      "max_duration_ticks": 40,
+      "wcet_us": 40,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 5,
+      "name": "PRIM_INSERT_CENTER",
+      "is_invariant_terminal": false,
+      "requires_clearance": true,
+      "min_duration_ticks": 30,
+      "nominal_duration_ticks": 55,
+      "max_duration_ticks": 120,
+      "wcet_us": 42,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 6,
+      "name": "PRIM_INSERT_SHIFTED",
+      "is_invariant_terminal": false,
+      "requires_clearance": true,
+      "min_duration_ticks": 30,
+      "nominal_duration_ticks": 65,
+      "max_duration_ticks": 120,
+      "wcet_us": 42,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 7,
+      "name": "PRIM_DECEL_BRAKE",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 15,
+      "nominal_duration_ticks": 20,
+      "max_duration_ticks": 35,
+      "wcet_us": 30,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 8,
+      "name": "PRIM_SAFE_RETRACT",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 25,
+      "nominal_duration_ticks": 35,
+      "max_duration_ticks": 80,
+      "wcet_us": 32,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": true
+    },
+    {
+      "prim_id": 9,
+      "name": "PRIM_SAFE_HOLD",
+      "is_invariant_terminal": true,
+      "requires_clearance": false,
+      "min_duration_ticks": 10,
+      "nominal_duration_ticks": 100,
+      "max_duration_ticks": 500,
+      "wcet_us": 20,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": null
+    },
+    {
+      "prim_id": 10,
+      "name": "PRIM_SEATED_HOLD",
+      "is_invariant_terminal": true,
+      "requires_clearance": false,
+      "min_duration_ticks": 10,
+      "nominal_duration_ticks": 100,
+      "max_duration_ticks": 500,
+      "wcet_us": 20,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": null
+    },
+    {
+      "prim_id": 11,
+      "name": "PRIM_RUPTURE_RECOVER",
+      "is_invariant_terminal": false,
+      "requires_clearance": false,
+      "min_duration_ticks": 15,
+      "nominal_duration_ticks": 25,
+      "max_duration_ticks": 45,
+      "wcet_us": 48,
+      "deadline_extension_ms": 0,
+      "all_nested_safety_verified": true,
+      "z3_delayed_20ms_rupture_reachability_verified": null
+    }
+  ],
+  "non_diagonal_farkas_witnesses": [
+    {
+      "witness_id": 0,
+      "kind": "WINDOW",
+      "from_prim": 1,
+      "from_name": "PRIM_APPROACH_ELASTIC",
+      "to_prim": 3,
+      "to_name": "PRIM_TACTILE_PROBE",
+      "non_diagonal": true,
+      "scale": 1024,
+      "lambda": [
+        [
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1024,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          5980,
+          1,
+          599,
+          4,
+          4,
+          0,
+          0,
+          426,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1024,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1024,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1024
+        ]
+      ]
+    }
+  ],
+  "compiled_obligations": {
+    "fixture_cell": {
+      "obligations": [
+        {
+          "obligation_id": "OBL_00_ALIGNED_LATERALLY_DISPLACED",
+          "incompatible_worlds": [
+            "ALIGNED",
+            "LATERALLY_DISPLACED"
+          ],
+          "arity": 2,
+          "latest_delivery_ms": 55.0,
+          "disjunctive_schedules": [
+            {
+              "option_id": "VISION_FIXTURE_CLASS",
+              "required_sources": [
+                "VISION_FIXTURE_CLASS"
+              ],
+              "max_deadline_ms": 55.0,
+              "uses_active_probe": false,
+              "probe_primitive": null,
+              "local_only": false
+            },
+            {
+              "option_id": "TACTILE_COMPLIANCE_PROBE",
+              "required_sources": [
+                "TACTILE_COMPLIANCE_PROBE"
+              ],
+              "max_deadline_ms": 55.0,
+              "uses_active_probe": true,
+              "probe_primitive": "PRIM_TACTILE_PROBE",
+              "local_only": true
+            }
+          ],
+          "fallback_continuation": "PRIM_DECEL_BRAKE->PRIM_SAFE_RETRACT->PRIM_SAFE_HOLD",
+          "omission_safe": true
+        },
+        {
+          "obligation_id": "OBL_01_ALIGNED_OBSTRUCTED",
+          "incompatible_worlds": [
+            "ALIGNED",
+            "OBSTRUCTED"
+          ],
+          "arity": 2,
+          "latest_delivery_ms": 55.0,
+          "disjunctive_schedules": [
+            {
+              "option_id": "VISION_FIXTURE_CLASS",
+              "required_sources": [
+                "VISION_FIXTURE_CLASS"
+              ],
+              "max_deadline_ms": 55.0,
+              "uses_active_probe": false,
+              "probe_primitive": null,
+              "local_only": false
+            },
+            {
+              "option_id": "TACTILE_COMPLIANCE_PROBE",
+              "required_sources": [
+                "TACTILE_COMPLIANCE_PROBE"
+              ],
+              "max_deadline_ms": 55.0,
+              "uses_active_probe": true,
+              "probe_primitive": "PRIM_TACTILE_PROBE",
+              "local_only": true
+            }
+          ],
+          "fallback_continuation": "PRIM_DECEL_BRAKE->PRIM_SAFE_RETRACT->PRIM_SAFE_HOLD",
+          "omission_safe": true
+        },
+        {
+          "obligation_id": "OBL_02_LATERALLY_DISPLACED_OBSTRUCTED",
+          "incompatible_worlds": [
+            "LATERALLY_DISPLACED",
+            "OBSTRUCTED"
+          ],
+          "arity": 2,
+          "latest_delivery_ms": 55.0,
+          "disjunctive_schedules": [
+            {
+              "option_id": "VISION_FIXTURE_CLASS",
+              "required_sources": [
+                "VISION_FIXTURE_CLASS"
+              ],
+              "max_deadline_ms": 55.0,
+              "uses_active_probe": false,
+              "probe_primitive": null,
+              "local_only": false
+            },
+            {
+              "option_id": "TACTILE_COMPLIANCE_PROBE",
+              "required_sources": [
+                "TACTILE_COMPLIANCE_PROBE"
+              ],
+              "max_deadline_ms": 55.0,
+              "uses_active_probe": true,
+              "probe_primitive": "PRIM_TACTILE_PROBE",
+              "local_only": true
+            }
+          ],
+          "fallback_continuation": "PRIM_DECEL_BRAKE->PRIM_SAFE_RETRACT->PRIM_SAFE_HOLD",
+          "omission_safe": true
+        }
+      ],
+      "z3_verification": {
+        "world_count": 3,
+        "minimal_hyperedges": [
+          {
+            "hyperedge": [
+              "ALIGNED",
+              "LATERALLY_DISPLACED"
+            ],
+            "arity": 2,
+            "z3_incompatible_unsat": true,
+            "z3_minimal_verified": true
+          },
+          {
+            "hyperedge": [
+              "ALIGNED",
+              "OBSTRUCTED"
+            ],
+            "arity": 2,
+            "z3_incompatible_unsat": true,
+            "z3_minimal_verified": true
+          },
+          {
+            "hyperedge": [
+              "LATERALLY_DISPLACED",
+              "OBSTRUCTED"
+            ],
+            "arity": 2,
+            "z3_incompatible_unsat": true,
+            "z3_minimal_verified": true
+          }
+        ],
+        "all_verified": true
+      }
+    },
+    "three_way_hypergraph_benchmark": {
+      "obligations": [
+        {
+          "obligation_id": "OBL_00_W_CENTER_TIGHT_W_LEFT_COMPLIANT_W_RIGHT_CANTED",
+          "incompatible_worlds": [
+            "W_CENTER_TIGHT",
+            "W_LEFT_COMPLIANT",
+            "W_RIGHT_CANTED"
+          ],
+          "arity": 3,
+          "latest_delivery_ms": 45.0,
+          "disjunctive_schedules": [
+            {
+              "option_id": "COARSE_VISION_LR+LOCAL_TORQUE_TOUCH",
+              "required_sources": [
+                "COARSE_VISION_LR",
+                "LOCAL_TORQUE_TOUCH"
+              ],
+              "max_deadline_ms": 45.0,
+              "uses_active_probe": true,
+              "probe_primitive": "PRIM_TACTILE_PROBE",
+              "local_only": false
+            }
+          ],
+          "fallback_continuation": "PRIM_DECEL_BRAKE->PRIM_SAFE_RETRACT->PRIM_SAFE_HOLD",
+          "omission_safe": true
+        }
+      ],
+      "z3_verification": {
+        "world_count": 3,
+        "minimal_hyperedges": [
+          {
+            "hyperedge": [
+              "W_CENTER_TIGHT",
+              "W_LEFT_COMPLIANT",
+              "W_RIGHT_CANTED"
+            ],
+            "arity": 3,
+            "z3_incompatible_unsat": true,
+            "z3_minimal_verified": true
+          }
+        ],
+        "all_verified": true
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{"role":"brain","path":"/dev/timelens/omega","pid":835609,"admitted":1,"used_probe":0,"deadline_ms":18,"slack_ms":4,"start_prim":0,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":223438,"adv_rejected_reasons":5640,"encroach_rejected_reasons":0}
+{"role":"vision","path":"/dev/timelens/omega","pid":847897,"delay_ms":14,"withdraw":0,"sent":11,"accepted":11,"rejected":0,"avg_eval_cycles":1142990}
+{"role":"tactile","path":"/dev/timelens/omega","pid":847898,"sent_vis_false":0,"probe_resolutions":0}
+{"role":"brain","path":"/dev/timelens/omega","pid":888857,"admitted":1,"used_probe":0,"deadline_ms":55,"slack_ms":7,"start_prim":1,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":1647582,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"role":"vision","path":"/dev/timelens/omega","pid":901145,"delay_ms":48,"withdraw":0,"sent":9,"accepted":9,"rejected":0,"avg_eval_cycles":67468}
+{"role":"brain","path":"/dev/timelens/omega","pid":929817,"admitted":1,"used_probe":1,"deadline_ms":40,"slack_ms":5,"start_prim":1,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":319812,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"role":"vision","path":"/dev/timelens/omega","pid":942105,"delay_ms":14,"withdraw":1,"sent":0,"accepted":0,"rejected":0,"avg_eval_cycles":0}
+{"role":"tactile","path":"/dev/timelens/omega","pid":942106,"sent_vis_false":1,"probe_resolutions":1}
+{"role":"brain","path":"/dev/timelens/omega","pid":999450,"admitted":1,"used_probe":0,"deadline_ms":55,"slack_ms":25,"start_prim":1,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":394656,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"event":"SIGKILL_EXECUTED","act":4,"brain_pid":999450,"vision_pid":999451}
+{"role":"tactile","path":"/dev/timelens/omega","pid":999452,"sent_vis_false":1,"probe_resolutions":1}
+{"role":"brain","path":"/dev/timelens/omega","pid":1081369,"admitted":1,"used_probe":0,"deadline_ms":55,"slack_ms":25,"start_prim":1,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":366794,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"role":"brain","path":"/dev/timelens/omega","pid":1118233,"admitted":1,"used_probe":0,"deadline_ms":55,"slack_ms":35,"start_prim":1,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":293004,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"role":"brain","path":"/dev/timelens/omega","pid":1163289,"admitted":1,"used_probe":0,"deadline_ms":55,"slack_ms":35,"start_prim":1,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":255850,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"role":"brain","path":"/dev/timelens/omega","pid":1208345,"admitted":1,"used_probe":0,"deadline_ms":18,"slack_ms":4,"start_prim":0,"install_accepted":1,"install_reasons":0,"installed_gen":2,"verify_cycles":176572,"adv_rejected_reasons":0,"encroach_rejected_reasons":0}
+{"role":"vision","path":"/dev/timelens/omega","pid":1228825,"delay_ms":14,"withdraw":0,"sent":11,"accepted":11,"rejected":0,"avg_eval_cycles":88992}

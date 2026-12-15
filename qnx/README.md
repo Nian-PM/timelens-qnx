@@ -1,6 +1,8 @@
-# QNX 8.0 Native Integration & 6-Process Microkernel System
+# QNX 8.0 Native Integration & Multi-Process Microkernel System
 
-**Delivery status, 2026-12-15: VERIFIED on genuine QNX SDP 8.0 (`qcc 12.2.0, gcc_ntox86_64`) and QNX Neutrino 8.0.0 (`procnto-smp-instr`, QEMU x86_64).** All 7 QNX ELF binaries compiled with zero warnings and executed on target with real `tracelogger` `.kev` captures and `traceprinter` reconciliation archived in `results/qnx-target/`.
+> **TimeLens Ω QNX 8.0 Suite (`2026-12-15`, Post-Audit v3)**: Alongside the preserved `v1-baseline` 7-process pipeline below, TimeLens Ω adds 6 native QNX 8.0 binaries (`tl_omega_actuator_rm`, `tl_omega_brain`, `tl_omega_vision`, `tl_omega_tactile`, `tl_omega_director`, `test_omega_core_qnx`, built via `make -C qnx omega` / `make -C qnx qnx-omega`) and `run_omega_qnx_suite.sh`, verified live on `QNX timelens-qnx8 8.0.0 x86_64` (`procnto-smp-instr`) across **79/79** native core assertions (`qcc 12.2.0 -Werror`), all 8 Five-Act《Kill the Brain》runs with automatic 160 ms `CLOCK_MONOTONIC` vision-silence detection (`omega-act4-kill-brain.kev`: `207,247` lines, `0` drops, `253` post-kill ticks), and Dual-Arm simultaneous `SIGKILL` (`omega-dual-arm.kev`: `200,763` lines, `0` drops, `498` post-kill ticks, `30.0 mm` certified envelope gap, `0` collisions). Receipts live under `results/omega/qnx-target/`; see `../docs/claims-and-evidence.md`.
+
+**Preserved `v1-baseline` delivery status, 2026-12-15: VERIFIED on genuine QNX SDP 8.0 (`qcc 12.2.0, gcc_ntox86_64`) and QNX Neutrino 8.0.0 (`procnto-smp-instr`, QEMU x86_64).** All 7 QNX ELF binaries compiled with zero warnings and executed on target with real `tracelogger` `.kev` captures and `traceprinter` reconciliation archived in `results/qnx-target/`.
 
 ### Summary of Verified QNX 8.0 Target Executables
 

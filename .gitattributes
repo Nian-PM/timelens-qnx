@@ -1,0 +1,10 @@
+* text=auto
+primitives/generated_contracts.h text eol=lf
+primitives/compatibility_table.h text eol=lf
+compiler/*.py text eol=lf
+qnx/*.sh text eol=lf
+tools/*.sh text eol=lf
+*.kev binary
+*.png binary
+*.jpg binary
+*.mp4 binary

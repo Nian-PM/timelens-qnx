@@ -59,6 +59,23 @@ def main() -> int:
                     "arguments": {"scenario": "cache_retimestamp", "method": "gate_only", "source": "qnx_live"}}},
         {"jsonrpc": "2.0", "id": 14, "method": "tools/call",
          "params": {"name": "nonexistent_tool", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 15, "method": "tools/call",
+         "params": {"name": "timelens_omega_status", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 16, "method": "tools/call",
+         "params": {"name": "timelens_omega_inspect_act",
+                    "arguments": {"label": "act4_kill_brain_productive"}}},
+        {"jsonrpc": "2.0", "id": 17, "method": "tools/call",
+         "params": {"name": "timelens_omega_ablation", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 18, "method": "tools/call",
+         "params": {"name": "timelens_omega_verify_admission",
+                    "arguments": {"vision_rt_ms": 48, "allow_elastic_prefix": True}}},
+        {"jsonrpc": "2.0", "id": 19, "method": "tools/call",
+         "params": {"name": "timelens_omega_verify_admission",
+                    "arguments": {"vision_rt_ms": 999, "vision_available": False, "tactile_available": True}}},
+        {"jsonrpc": "2.0", "id": 20, "method": "tools/call",
+         "params": {"name": "timelens_omega_dual_arm", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 21, "method": "tools/call",
+         "params": {"name": "timelens_omega_proofs", "arguments": {}}},
     ]
 
     resps = send_rpc_batch(msgs)
@@ -67,7 +84,7 @@ def main() -> int:
     assert by_id[1]["result"]["serverInfo"]["name"] == "timelens-qnx-mcp"
     assert by_id[2]["result"] == {}
     tool_names = {t["name"] for t in by_id[3]["result"]["tools"]}
-    assert len(tool_names) == 6
+    assert len(tool_names) == 12
 
     # Check system status
     st = json.loads(by_id[4]["result"]["content"][0]["text"])
@@ -127,6 +144,40 @@ def main() -> int:
     # Check unknown tool error
     assert "error" in by_id[14] and by_id[14]["error"]["code"] == -32601
 
+    # Check TimeLens Omega MCP tools (rt_control_loop_ai: false strictly enforced)
+    ost = json.loads(by_id[15]["result"]["content"][0]["text"])
+    assert ost["rt_control_loop_ai"] is False
+    assert ost["qnx_omega_verified"] is True
+    assert ost["qnx_acts_recorded"] == 8
+    assert ost["qnx_act4_kev_drops"] == 0
+    assert ost["verus_zero_errors"] is True
+    assert ost["z3_non_diagonal_farkas"] >= 1
+
+    oact = json.loads(by_id[16]["result"]["content"][0]["text"])
+    assert oact["rt_control_loop_ai"] is False
+    assert oact["act_receipt"]["prim_name"] == "PRIM_SEATED_HOLD"
+    assert oact["act_receipt"]["safety_violations"] == 0
+
+    oabl = json.loads(by_id[17]["result"]["content"][0]["text"])
+    assert oabl["rt_control_loop_ai"] is False
+    assert oabl["episodes"] == 14400
+    assert oabl["omega_full_adversarial"]["unsafe_cert_accepted"] == 0
+    assert oabl["omega_full_adversarial"]["invalid_evidence_accepted"] == 0
+
+    oadm1 = json.loads(by_id[18]["result"]["content"][0]["text"])
+    assert oadm1["admitted"] is True and oadm1["effective_deadline_ms"] == 55.0 and oadm1["slack_ms"] == 7.0
+
+    oadm2 = json.loads(by_id[19]["result"]["content"][0]["text"])
+    assert oadm2["admitted"] is True and oadm2["used_tactile_probe"] is True
+
+    odual = json.loads(by_id[20]["result"]["content"][0]["text"])
+    assert odual["qnx_live_dual_arm"]["kev_drops"] == 0
+    assert odual["host_monte_carlo_dual_arm"]["omega_dual_arm_commitments"]["collisions"] == 0
+
+    oproof = json.loads(by_id[21]["result"]["content"][0]["text"])
+    assert oproof["z3_certificates"]["three_way_hypergraph_verified"] is True
+    assert oproof["rust_c11_differential"]["mismatches"] == 0
+
     # 2. Content-Length framing check
     body = json.dumps({"jsonrpc": "2.0", "id": 99, "method": "ping"})
     framed = f"Content-Length: {len(body)}\r\n\r\n{body}"
@@ -134,7 +185,7 @@ def main() -> int:
                           capture_output=True, text=True, check=True)
     assert "Content-Length:" in proc.stdout and '"id": 99' in proc.stdout
 
-    print("MCP_TESTS_PASS: 15/15 checks (stdio JSON-RPC, Content-Length framing, all 6 tools, QNX live/host profiles, no silent fallback, .kev correlation, Tier-0 proof)")
+    print("MCP_TESTS_PASS: 22/22 checks (15 preserved v1 + 7 TimeLens Omega tools, stdio JSON-RPC, Content-Length framing, rt_control_loop_ai=false)")
     return 0
 
 

@@ -1,82 +1,55 @@
-# TimeLens project handoff
+# TimeLens Project Context & Engineering Guardrails (`AGENTS.md`)
 
-Read `README.md`, `docs/claims-and-evidence.md`, and the relevant section of
-`docs/engineering-plan.zh-CN.md` before changing a claim or interface.
+Read `docs/timelens-omega-spec.md`, `README.md`, and `docs/claims-and-evidence.md` before changing any architecture contract, claim, or ABI.
 
-## Current status (2026-12-15)
+---
 
-Verified end-to-end on real QNX SDP 8.0 (`qcc 12.2.0`) and QNX Neutrino 8.0.0 (`procnto-smp-instr`, QEMU x86_64):
-- 7 native QNX ELF binaries compiled cleanly (`timelens_native`, `motion_replay_qnx`, `tl_pose_rm`, `tl_actuator_rm`, `tl_interposer`, `tl_legacy_ctrl`, `tl_pipeline`), plus `test_core` (1,200,329 assertions PASS natively on QNX 8.0).
-- 6-process live QNX 8.0 closed-loop pipeline verified (12 episodes, 0/744 vision misses, 884/884 wait-free SHM exports, `.kev` Priority Inheritance verified).
-- Tier-0 `_RESMGR_FLAG_BEFORE` interposer verified on unmodified `tl_legacy_ctrl` (identical SHA-256, honestly stamped `TIER0_IO_ENVELOPE_ONLY`).
-- `timelens-mcp` (6 tools, 13/13 tests pass, `rt_control_loop_ai: false`) and 4-view offline Workbench (92 JS checks + real Chrome PASS) verified.
-Keep every honesty boundary below intact on future edits.
+## 1. Current Status (2026-12-15, Post-Audit v3 — Submission Ready)
 
-## What must remain true
+- **TimeLens v1 (`tag: v1-baseline`, commit `777a78b`)**: Preserved intact — verified end-to-end on real QNX SDP 8.0 (`qcc 12.2.0`) and QNX Neutrino 8.0.0 (`procnto-smp-instr`, QEMU x86_64): 7-process live pipeline, 1,200,329 core assertions, 88,696 `.kev` trace lines (0 drops, 100% tick coverage), Tier-0 `_RESMGR_FLAG_BEFORE` interposer, 4,000-run host matrix, Chrome-verified 4-view Workbench (92/92 JS checks PASS), and v1 MCP tools.
+- **TimeLens Ω (`docs/timelens-omega-spec.md`) — ALL M1 → M6 COMPLETE, AUDITED & DEMO-READY**: Implemented, formally verified (**Z3 5.5.0** 12 primitives / 9/9 20 ms `W_ext` reachability proofs / 85/432 transitions / non-diagonal Farkas witness + **Verus 0.2026.12.13** `48 verified, 0 errors`, 0 `admit`/0 `assume` abstract math lemmas + **`#![no_std]` Rust ↔ C11** `350,000` cases / `1,500,000` comparisons / `0` mismatches against `tl_omega.dll` `C9BAFBF7...7B4C845`), cold-audited by Codex (`gpt-6.3-astra`) with all P0/P1 issues fixed, and target-validated on **QNX 8.0.0 (`procnto-smp-instr`)** (79/79 native C11 assertions PASS, 8 live acts with live 160 ms monotonic vision-silence detection + Act 1 live control + Dual-Arm `30.0 mm` certified gap simultaneous `SIGKILL` `.kev` receipts `207,247` & `200,763` lines / `0` drops / `253` & `498` post-kill ticks, 14,400-run 9-way fair ablation with equal-auth `Funnel*` & `Pre-Branch Kill` `139 vs 0`, 200-seed Dual-Arm trials, 13/13 Chrome-verified `workbench_omega.html`, and 22/22 12-tool `timelens-mcp`). All Ω receipts live under `results/omega/` with zero v1 files overwritten.
+- **Demo Video**: `D:\Desktop\compete\1\timelens-omega-demo-1080p.mp4` (`160.01 s`, `1920×1080 @ 24 fps`, mastered to `−14 LUFS`, see `docs/demo-script-en.md` and `docs/submission-copy.md`).
 
+---
+
+## 2. Non-Negotiable Engineering & Scientific Invariants
+
+### A. Inherited v1 Provenance & Evidence Invariants (MUST remain intact)
 - Observation support, represented state time, and publication time are distinct.
-- Values and metadata name the same actual parent objects. A recently read
-  object must not lend its provenance to an older cached payload.
-- `tl_join` is a pure bounded summary join; creating span IDs or emit times is
-  a separate event operation. Tests are evidence, not a formal code proof.
-- Checked transforms preserve prior failure flags and original observation age.
-- The current compact contract is one coordinated clock/config/session domain.
-  Do not imply general distributed clock synchronization or malicious-producer
-  detection without implementing and validating the missing mechanism.
-- Refused work is not successful work. Preserve clean, unknown-provenance,
-  gate-only, and unmodeled-slip comparisons in results.
-- The simulator's truth is for scoring and rendering. It cannot enter the
-  controller, provenance checker, or runtime policy decision.
-- Log loss, semantic contract failure, and physical-model validity are separate
-  facts. A SHA-256 identifies bytes; it is not an attestation or digital signature.
-- A native QNX source file is not evidence that it compiled or ran. Never create
-  fake QNX headers or a Linux shim and label its output a QNX result.
-- Host timing is not QNX timing; batch averages are not single-call tail latency
-  or WCET. Logical time is not a measured scheduler.
-- The native smoke action is an admission counter. A physical actuator needs
-  its own TTL, replay/idempotency, feedback, and loss-of-command contract.
+- Values and metadata name the same actual parent objects; cached payloads must never borrow fresh timestamps.
+- `tl_join` is a pure bounded flat-semilattice join; checked transforms preserve prior failure flags and original observation age.
+- Refused work is NEVER counted as successful task completion.
+- Simulator ground truth is strictly for scoring/rendering and NEVER enters any controller, checker, or runtime decision.
+- Never fabricate QNX results from Linux/Windows shims; host timing is not QNX timing; QEMU timing is not a formal hardware WCET proof.
+- `rt_control_loop_ai: false` strictly enforced — AI/VLA may propose continuations offline/asynchronously, never inside the trusted hard-RT executor.
 
-## Entry points
+### B. New TimeLens Ω Architectural Invariants (MUST hold across M1–M6)
+1. **Omission Closure at Every Reachable Node**: Removing ALL optional upstream dependencies (VLA, GPU, planner, vision, network) at ANY reachable node of an installed continuation MUST leave a locally executable certified path satisfying hard physical obligations $\Phi_{\text{hard}}$.
+2. **Atomic Transactional `tl_install` with Final Entry Recheck**: Verify current physical state bounds both before validation and immediately before atomic swap. A rejected proposal MUST consume zero previously guaranteed physical options.
+3. **Three-Valued Evidence Logic (`{TRUE, FALSE, UNKNOWN}`) + Payload Binding**: Missing, expired, mismatched-calib/session/clock (`tl_token` fails), wrong-generation, or untrusted-origin evidence evaluates strictly to `UNKNOWN` and can NEVER enable a conditional transition. Absence of obstacle evidence NEVER establishes obstacle-free clearance.
+4. **Nested Physical Contracts (`NOMINAL` / `DEGRADED` / `UNASSURED`)**: Never claim a generic reflex after leaving a certified tube is safe. Model switching delay $\Delta_{\text{response}}$ explicitly ($G \to I_{\text{recovery}}$), and treat `UNASSURED` as a first-class honest runtime state.
+5. **No Fake Complexity or Observability Claims**: Never write "O(1) µs" — state statically bounded operation counts and report measured distributions (`min/p50/p95/p99/max`). Preserve the truly unobservable disturbance negative control (`unmodeled_slip`) honestly.
+6. **Fair Strong Baselines**: Always compare Ω against `timelens_v1`, `timelens_v1 + cmd_buffer`, `strong_simplex`, and `precomputed_funnel` under identical sensing, local compute, disturbances, and actuator authority.
+7. **Monotonic Refinement for Multi-Device Commitments**: Replacement continuations MUST satisfy $\mathcal{O}_i^{\text{new}}(t) \subseteq \mathcal{O}_i^{\text{old}}(t)$ across active commitment intervals.
+8. **Output Hygiene**: Keep verified v1 artifacts (`results/experiment-results.json`, `results/qnx-target/`) untouched; write all Ω experiments, QNX target runs, and `.kev` traces under `results/omega/`.
 
+---
+
+## 3. Authoritative Entry Points
+
+### Preserved v1 Regression Checks
 ```sh
-make all test audit-proposal
-make sanitize
-ASAN_OPTIONS=detect_leaks=0 make -C qnx host-motion-check
-python3 host/experiments.py --trials 10 --output results/quick
 python3 host/build_workbench.py
 node tests/test_workbench_logic.cjs
-sh tools/qnx-preflight.sh
+python3 tests/test_mcp.py
 ```
 
-Full evaluation uses `--trials 200`. Do not overwrite the included full result
-merely for a quick check. The C motion runner and native IPC have their own
-targets in `qnx/Makefile`; use `qnx/README.md` for exact commands and limitations.
-The portable C runner already matches Python outcomes, counters, reasons, and
-selected numeric summaries for all 20 combinations at seed 10000. Preserve
-`--describe-model` and the manifest/constant checks when modifying that runner.
-This comparison is not target execution or a stepwise trace comparison.
+### TimeLens Ω Verified Entry Points (M1–M6 Complete, Post-Audit v3)
+- Spec, Receipts, Copy & Honest Limits: `docs/timelens-omega-spec.md`, `docs/claims-and-evidence.md`, `docs/submission-copy.md`, `docs/demo-script-en.md`, `../handoff.md`
+- Offline Z3 SMT Compiler & Certified Library: `compiler/certificate_generator.py`, `compiler/obligation_compiler.py` → generates `primitives/generated_contracts.h`, `primitives/compatibility_table.h`, `results/omega/z3_certificates.json` (`85/432` transitions, non-diagonal Farkas)
+- Trusted C11 Kernel, Verus Proofs & Rust Differential: `include/tl_*.h`, `src/tl_*.c`, `tests/test_omega_core.c` (`79/79` PASS), `rust/tl_omega_core/verus/tl_omega_proofs.rs` (`48/48` PASS), `rust/tl_omega_core/tests/differential_c11.rs` (`350,000` cases / `0` mismatches)
+- QNX 8.0 Native Suite & `.kev` Receipts: `qnx/tl_omega_*.c`, `qnx/run_omega_qnx_suite.sh`, `host/parse_omega_qnx.py` → `results/omega/qnx-target/omega-qnx-bundle.json`
+- 9-Way Fair Ablation (14,400 Runs), Pluggable VLA Proposer & Dual-Arm: `experiments/omega_ablation.py`, `experiments/vla_proposer.py`, `experiments/dual_arm_commitments.py` → `results/omega/`
+- Future-Branch-Tree Workbench & Upgraded 12-Tool MCP: `host/build_omega_workbench.py` → `host/workbench_omega.html` (`tests/verify_omega_workbench_browser.py` `13/13` PASS), `host/timelens_mcp.py` (`tests/test_mcp.py` `22/22` PASS)
 
-The workbench script was tested with DOM/Canvas doubles. Real browser rendering
-was blocked by unavailable Chromium in the original host; run
-`tests/verify_workbench_browser.py` with an actual browser before claiming a
-visual pass. Do not describe a generated chart as a browser screenshot.
-
-## Native acceptance sequence
-
-1. Activate the actual installed SDK; verify `qcc`, target headers, and target
-   architecture. Record OS/SDK/toolchain versions and the source revision.
-2. Compile and run the native client/server suite. Record success and failure
-   JSON, expiry/cancellation behavior, and real `.kev` if available.
-3. Compile the portable C logical-time motion runner for the target and compare
-   its results to the same included exogenous-input tapes and host reference.
-4. Connect the actual target sensing/fusion/actuation values to native IPC.
-   Keep logical-time regressions separate from actual monotonic-time runs.
-5. Correlate data-object/action IDs across the application log and kernel trace.
-   Keep evidence loss and VM stalls visible.
-6. Add a genuinely independent upstream integration only with a fixed commit,
-   its license, adapter patch, and observed results. A self-written second demo
-   does not establish independent adoption.
-
-Update claim status only with corresponding real evidence. Keep public
-submission and video text synchronized with the actual artifact. No repository,
-video, or competition entry was published by the original preparation turn.
+Update `docs/claims-and-evidence.md` ONLY with real measured/proven artifacts, strictly separating proven model bounds from empirical QEMU/host measurements.

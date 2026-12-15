@@ -4,8 +4,21 @@ CPPFLAGS ?= -Iinclude
 LDLIBS ?= -lm
 BUILD := build
 
-.PHONY: all test sanitize audit-proposal benchmark clean
+.PHONY: all test sanitize audit-proposal benchmark omega omega-test clean
 all: $(BUILD)/libtimelens.so $(BUILD)/test_core
+
+OMEGA_SRCS := src/timelens.c primitives/primitive_library.c src/tl_evidence.c src/tl_verify.c src/tl_execute.c src/tl_admission.c
+
+omega: $(BUILD)/libtl_omega.so $(BUILD)/test_omega_core
+
+$(BUILD)/libtl_omega.so: $(OMEGA_SRCS) include/tl_continuation.h include/tl_certificate.h include/tl_obligation.h primitives/generated_contracts.h primitives/compatibility_table.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -fPIC -shared $(OMEGA_SRCS) -o $@ $(LDLIBS)
+
+$(BUILD)/test_omega_core: $(OMEGA_SRCS) tests/test_omega_core.c | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(OMEGA_SRCS) tests/test_omega_core.c -o $@ $(LDLIBS)
+
+omega-test: $(BUILD)/test_omega_core
+	./$(BUILD)/test_omega_core
 
 $(BUILD):
 	mkdir -p $(BUILD)

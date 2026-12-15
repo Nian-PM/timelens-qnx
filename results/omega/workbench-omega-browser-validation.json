@@ -1,0 +1,21 @@
+{
+  "html_path": "D:\\Desktop\\compete\\1\\timelens-qnx\\host\\workbench_omega.html",
+  "page_errors": [],
+  "console_errors": [],
+  "checks": {
+    "view_tree_dag_rendered": true,
+    "view_tree_acts_table": true,
+    "scrubber_updates_readout": true,
+    "view_kev_rendered": true,
+    "view_kev_kills_table": true,
+    "view_ablation_9_methods": true,
+    "view_ablation_hprod_svg": true,
+    "view_proofs_verus_present": true,
+    "view_proofs_dualarm_table": true,
+    "view_admission_default_48ms": true,
+    "view_admission_tactile_probe_toggle": true,
+    "view_mcp_12_tools": true,
+    "mobile_no_horizontal_overflow_all_5_views": true
+  },
+  "all_passed": true
+}

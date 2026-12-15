@@ -1,63 +1,64 @@
-# TimeLens for QNX 8.0 — Devpost Submission Copy
+# TimeLens Ω (The Physical Continuation Kernel) for QNX 8.0 — Devpost Submission Copy
 
-**Project Name:** TimeLens for QNX 8.0  
-**Tagline:** All 744 measured QNX vision jobs met their 75 ms deadline (`0 / 744` misses) and all 884 control ticks met their 40 ms deadline. The gripper still missed by 47.12 mm. TimeLens traces temporal provenance across QNX 8.0 microkernel IPC, Resource Managers, `.kev` traces, and MCP agents.  
-**Category:** Developer Tooling & Host Tools  
+**Project Name:** TimeLens Ω — The Physical Continuation Kernel for QNX 8.0  
+**Tagline:** *When software stops executing, physics continues.* On QNX 8.0, TimeLens Ω lets an actuator install a verified conditional continuation, survive real `SIGKILL` of its upstream planner and vision processes, detect vision silence locally, resolve contact with tactile probing, and finish safely—with full `.kev` kernel receipts.  
+**Category:** Developer Tooling & Host Tools (built on QNX 8.0 Microkernel Architecture)  
 **Bonus Prizes Targeted:** Best Use of QNX-specific Technologies · Best Codelab / Tutorial (`docs/codelab.md`)  
 
 ---
 
 ## Inspiration
 
-In real-time robotics and autonomous systems, teams routinely verify that every thread meets its deadline—and still watch the actuator miss its target. When a delayed vision pipeline combines an earlier camera frame with the current pose, when a cache relay republishes an old result with a fresh header timestamp, or when an online calibration update splits version 3 and version 19 across concurrent stages, **every RTOS deadline can stay green while the physical action acts on an inconsistent slice of reality**.
+In autonomous robotics, meeting thread deadlines is necessary—not sufficient. In our preserved **TimeLens v1** baseline on QNX 8.0, **all 744 measured vision jobs met their 75 ms deadline and all 884 control ticks met their 40 ms deadline, yet the gripper still missed by 47.12 mm** because delayed frames were combined with current poses or retimestamped caches.
 
-Existing QNX profilers excel at CPU scheduling and thread states, and ROS filters already solve clean timestamp alignment. What was missing for QNX 8.0 developers is a **zero-allocation temporal provenance contract that survives microkernel IPC and caching, enforces safe braking at the Resource Manager boundary, correlates every decision back to real `.kev` kernel traces, and hands verified evidence to AI coding agents without ever putting AI inside the real-time loop**.
+Even worse: what happens when the upstream planner, GPU vision node, or asynchronous VLA crashes mid-maneuver? Traditional command streams stall immediately, and conventional safe-stop fallbacks abandon useful work—especially when upstream fails *before* vision resolves a physical branch.
+
+**TimeLens Ω** elevates the actuator boundary from a passive command receiver into a **Physical Continuation Kernel** on QNX 8.0:
+
+> **Install executable futures. Preserve them through failure.**
 
 ---
 
 ## What It Does
 
-TimeLens for QNX 8.0 delivers a complete, verified end-to-end stack:
+TimeLens Ω adds a complete, formally verified, zero-allocation **Proof-Carrying Physical Continuation** stack directly atop the intact **TimeLens v1** (`tag: v1-baseline`) QNX 8.0 substrate:
 
-1. **Zero-Allocation 64-Byte Flat-Semilattice Core (`include/timelens.h`, `src/timelens.c`)**  
-   Separates **immutable physical observation support** `[obs_min_ns, obs_max_ns]` from **represented state validity** `[state_min_ns, state_max_ns]` and stores full 32-bit `calib_id`, `session_epoch`, `clock_domain`, and `config_domain` with canonical conflict tops (eliminating bitmask hash collisions like calibration `v3` vs `v19`). Verified with **11 test groups, 1,200,329 assertions** on host (ASan/UBSan) AND natively on QNX 8.0 (`results/qnx-target/qnx-core-tests.txt`), plus 5 executable counterexamples of a naive merge design (`make audit-proposal`).
+1. **Three-Operation QNX 8.0 Continuation Resource Manager (`qnx/tl_omega_actuator_rm.c`)**  
+   Exposes `tl_install()`, `tl_observe()`, and `tl_inspect()` over QNX `devctl()` on `/dev/timelens/omega` without kernel patches, hardened with `procmgr_ability()` and `procmgr_timer_tolerance(0)`. A dedicated `SCHED_FIFO` priority-60 local executor thread (`4,424 B` zero-allocation C11 state) runs deterministically at 10 ms independently of all upstream processes, with `ClockCycles()` profiling (`p50 = 9.71 µs` for `tl_execute_tick`, `p50 = 81.57 µs` for `tl_install` on QEMU 4-core SMP TCG) and `TraceEvent(_NTO_TRACE_INSERTSUSEREVENT)` kernel trace markers.
 
-2. **Live 7-Process QNX 8.0 Closed-Loop Microkernel Pipeline (`qnx/tl_*.c`)**  
-   Compiled with QNX SDP 8.0 (`qcc 12.2.0`) and executed live on **QNX Neutrino 8.0.0 (`procnto-smp-instr`, 4-core QEMU SMP)** across 7 cooperating real-time processes:
-   - **`tl_pose_rm`** (Prio 55 `SCHED_FIFO`, `/dev/timelens/pose`): QNX Resource Manager maintaining a fixed-capacity ring buffer and serving `devctl(DCMD_TL_POSE_INTERP)` paired with real `tl_interpolate()` tokens.
-   - **`tl_actuator_rm`** (Prio 60 `SCHED_FIFO`, `/dev/timelens/actuator`): QNX Resource Manager running `tl_evaluate()` timed with `ClockCycles()` (`min 1.75 µs`, `p50 4.32 µs`, `p95 5.84 µs`), enforcing slew-rate-limited safe braking (`≤ 4.0 m/s²`), and pushing lock-free records into a **Wait-Free SPSC POSIX shared-memory ring** (`/dev/shmem/timelens_evidence_ring`, **884 / 884 exported, 0 drops**).
-   - **`tl_cache_relay`** (Prio 40 `SCHED_FIFO`, `name_attach("timelens-relay-v1")`): 3-IOV `MsgSendv`/`MsgReceivev` server with live fault injection (`cache_retimestamp`, `unknown_lineage`).
-   - **`tl_vision_node`** (Prio 45 `SCHED_FIFO`, 2 workers): tracks released, completed, and overwritten jobs explicitly across all 12 live episodes (**744 released, 744 completed, 0 overwritten, 0 / 744 vision deadline misses**, max `66.428 ms < 75 ms` budget).
-   - **`tl_pose_pub`** (Prio 55 `SCHED_FIFO`), **`tl_controller`** (Prio 50 `SCHED_FIFO`, **0 / 884 control deadline misses**; 2 QEMU VM stalls disclosed), and **`tl_exporter`** (Prio 10 `SCHED_RR`).
+2. **Real QNX 8.0 Five-Act《Kill the Brain》& `.kev` Causal Receipts (`results/omega/qnx-target/`)**  
+   Cross-compiled with **QNX SDP 8.0 `qcc 12.2.0`** and executed live on **QNX Neutrino 8.0.0 (`procnto-smp-instr`)** across 6 native binaries (`tl_omega_actuator_rm`, `tl_omega_brain`, `tl_omega_vision`, `tl_omega_tactile`, `tl_omega_director`, `test_omega_core_qnx` — **79/79 assertions PASS natively on target**):
+   - **Act 1 (Nominal + Adversarial Reject + Live Control)**: Rejects an adversarial proposal with zero loss of guaranteed options; live `tl_omega_tactile --vision-timeout-ms 160` confirms `sent_vis_false=0` while vision is healthy; completes `NOMINAL SEATED_HOLD` (`929 ms`, `0` violations).
+   - **Act 2 (Move the Deadline)**: Under `48 ms` compute delay (`> 18 ms` fast prefix), joint admission selects `PRIM_APPROACH_ELASTIC` (`55 ms` configured deadline, `+7 ms` slack) -> `NOMINAL SEATED_HOLD` (`1,324 ms`, `0` violations).
+   - **Act 3 (Act to Decide)**: Vision withdrawn completely -> local tactile monitor detects `160 ms` live `CLOCK_MONOTONIC` silence, triggers the Z3/Farkas-certified `ELASTIC -> TACTILE_PROBE` edge, classifies simulated chamfer contact locally with zero vision frames -> `NOMINAL SEATED_HOLD` (`1,831 ms`, `0` violations).
+   - **Act 4 (Kill the Brain — `.kev` Verified)**: Real `SIGKILL` (`kill -9`) destroys BOTH `tl_omega_brain` (`PROCDESTROY @ 468.625 ms`) and `tl_omega_vision` (`PROCDESTROY @ 469.959 ms`) directly in our **207,247-line, 0-drop `.kev` capture**. The local executor survives across **253 uninterrupted post-kill ticks**, resolves contact locally, and lands in `NOMINAL SEATED_HOLD` (`1,792 ms`, `0` violations). Under total silence (`Act 4b`), the omission spine executes `DECEL_BRAKE -> SAFE_RETRACT -> SAFE_HOLD` (`0` violations).
+   - **Act 5 (Nested Contracts & Honest Negative Control)**: Observable shock inside guarded zone $G \setminus N$ triggers one-shot `DEGRADED` recovery (`0` violations); severe shock outside $G$ latches emergency `UNASSURED` (`local_autonomy_ns = 0`); truly unobservable 18 mm fixture slip (`Act 5c`) honestly exposes physical rim contact (`17` full-episode violations, peak `90.64 N`, `26/26` post-loss ticks latched in emergency reflex).
 
-3. **QNX-Exclusive Tier-0 Transparent Pathspace Interposition (`qnx/tl_interposer.c` + `qnx/tl_legacy_ctrl.c`)**  
-   Mounts transparently *in front of* `/dev/timelens/actuator` using **`resmgr_attach(..., _RESMGR_FLAG_BEFORE)`**. Protects an unmodified standard POSIX controller binary (**0 `#include "timelens.h"`**, unchanged SHA-256 `c30dd4c9...c8f7`) against `9.5 m/s` overspeed, `NaN`, slew spikes, and inter-write arrival gaps (next-write check, not an independent timer watchdog), propagating downstream write errors without advancing delivered velocity state—while honestly stamping every receipt `TIER0_IO_ENVELOPE_ONLY / internal_compute_verified=false`.
+3. **Three-Layer Formal Verification Stack (Z3 5.5.0 + Verus 48/48 + Rust↔C11 350k Differential)**
+   - **Offline Z3 5.5.0 SMT & Farkas Compiler (`compiler/`)**: Verifies nested safety across 12 primitives, 9/9 20 ms delayed switching-delay abstraction (`W_ext`) proofs, **85/432** transitions (with 0 uncleared timeout transitions into insertion), a genuine non-diagonal integer-scaled ($D=1024$) Farkas witness (`PRIM_APPROACH_ELASTIC -> PRIM_TACTILE_PROBE`), and an arity-3 minimal incompatible world hyperedge (`unsat + minimal`).
+   - **Verus `0.2026.12.13` (`rust/tl_omega_core/verus/tl_omega_proofs.rs`)**: **`48 verified, 0 errors`, `0 admit()`, `0 assume()`** across six core abstract mathematical theorems (polytope containment, Farkas soundness, omission closure, transactional install, three-valued provenance guard, dual-arm refinement).
+   - **`#![no_std]` Rust ↔ C11 Differential (`rust/tl_omega_core/`)**: **350,000 test cases / 1,500,000 comparisons** across 12 checker functions against compiled C11 `tl_omega.dll` (`C9BAFBF7...7B4C845`) with **0 mismatches (100.00%)**.
 
-4. **Full-Episode Kernel-to-Action `.kev` Correlator & Offline 4-View Evidence Lab (`host/parse_kev.py`, `host/workbench.html`)**  
-   Captures real `tracelogger` `.kev` files (`88,696` `traceprinter` lines, **0 buffer drops**, **73/73 = 100%** application tick coverage including the **rejected close at seq #38 (`t = 1.50 s`)**), reports server `THRUNNING` priority elevations consistent with QNX IPC priority inheritance (`tl_actuator_rm [45→50→55]`, `tl_pose_rm [50→55]`, `tl_cache_relay [45→50]`), and renders everything alongside our **4,000-run host Monte Carlo matrix** in a zero-dependency HTML Workbench verified in real Chrome across all 4 views (`lab`, `kev`, `tier0`, `mcp`) at desktop (`1440×960`) and mobile (`390×844`) with 0 page errors.
+4. **14,400-Episode 9-Way Fair Ablation + Gen-2 Dual-Arm Physical Commitments (`experiments/`)**
+   - Compares `omega_full` against `timelens_v1`, `timelens_v1_cmd_buffer`, `strong_simplex`, `precomputed_funnel`, AND equal-SipHash-authentication **`precomputed_funnel_auth`** across 8 regimes × 200 paired seeds (`14,400` runs).
+   - **Decisive Pre-Branch Kill Result**: When upstream vision + planner crash at `10–30 ms` before the first `48 ms` vision frame arrives, **every non-tactile baseline—including equal-auth `precomputed_funnel_auth`—achieves `0 / 139` completions**, while **`omega_full` automatically detects 150 ms vision silence, probes locally, and completes `139 / 139` safe insertions with `0 / 200` violations** (sampled min productive motion `1,310 ms` vs `110 ms` Funnel* and `10 ms` v1).
+   - **Dual-Arm Simultaneous `SIGKILL`**: On live QNX 8.0 (`200,763`-line `.kev`, `0` drops, `498` post-kill ticks), two independent executors reject encroaching replacements (`8192 = TL_V_COMMITMENT_REFINE`) and finish with `100.0 mm` center separation (`30.0 mm` dynamically verified certified envelope gap, `0` collisions). Across 200 host paired seeds, `omega_dual_arm_commitments` achieves `0/200` collisions (`100/200` conservatively dispatched, `800/800` encroach & `800/800` spoof rejected) vs `11/200` uncoordinated collisions.
 
-5. **Agentic MCP Debugger (`host/timelens_mcp.py`)**  
-   A zero-dependency JSON-RPC 2.0 Model Context Protocol server exposing 6 evidence-grounded tools with explicit `host_matrix` and `qnx_live` policy profiles and zero silent cross-source fallback (**15/15 tests pass**). Strictly enforces `rt_control_loop_ai: false`: AI never enters QNX's hard real-time actuation loop; it diagnoses verified `.kev` traces and 64-byte token receipts offline and tests counterfactual repairs deterministically.
-
----
-
-## Why QNX 8.0 Is the Right Foundation
-
-- **`_RESMGR_FLAG_BEFORE` Pathspace Interposition:** Linux requires invasive root FUSE mounts or eBPF hooks to interpose on device I/O; QNX 8.0 provides native user-space pathname interposition in one flag, enabling zero-code-change Tier-0 actuator protection alongside Tier-1 semantic guards.
-- **Synchronous 3-IOV Message Passing + Microkernel Priority Inheritance:** `MsgSendv`/`MsgReceivev` carries `[header | 64B tl_token | payload]` without user-space buffer repacking while QNX's microkernel elevates server running priorities to match high-priority clients—directly observed in our `.kev` `THRUNNING` traces across `tl_cache_relay`, `tl_pose_rm`, and `tl_actuator_rm`.
-- **Least-Privilege Daemons (`procmgr_ability`) & Instrumented Kernel (`procnto-smp-instr`):** Every Resource Manager locks & drops `SPAWN_SETUID`/`REBOOT`/`MOUNTIFS` after binding (`procmgr_ability_rc=0`), and `TraceEvent(_NTO_TRACE_INSERTSUSEREVENT)` binds application decisions directly to microsecond kernel scheduling events inside `tracelogger`.
+5. **Interactive 5-View Future-Branch-Tree Workbench & 12-Tool MCP Debugger (`host/`)**
+   - Zero-dependency offline HTML Workbench (`host/workbench_omega.html`, **13/13 headless Chromium checks PASS** across desktop & mobile on all 5 views) alongside preserved v1 `host/workbench.html` (**92/92 JS checks PASS**), Tier-0 `_RESMGR_FLAG_BEFORE` interposer (`qnx/tl_interposer.c`), and 12-tool JSON-RPC 2.0 MCP server (`host/timelens_mcp.py`, **22/22 tests PASS**, strictly enforcing `rt_control_loop_ai: false`).
 
 ---
 
-## Scientific Honesty & Verified Boundaries
+## Scientific Honesty & Explicitly Verified Boundaries
 
-- **Fair Baselines:** On clean inputs, conventional `header_alignment` and `timelens` both achieve 200/200 hits in the 4,000-run host matrix and both hit on live QNX 8.0 (`4.34 mm` and `2.84 mm`).
-- **Blocked Work ≠ Success:** Inhibited closes (`cache_retimestamp`, `calibration_mix`, `unknown_lineage`, `gate_only`) are explicitly counted as lost work; `unknown_lineage` demonstrates the real availability cost of conservative provenance refusal.
-- **Negative Control Preserved:** In `unmodeled_slip`, an unobserved 30 mm physical jump defeats both `header_alignment` and `timelens` (200/200 host misses; `30.08 mm` live QNX 8.0 miss with `PASS` metadata). Compatible metadata does not guarantee physical truth.
-- **Clear Evidence Separation:** Host Monte Carlo runs, logical-time QNX `motion_replay_qnx` (`20/20` cells matching Python within `≤ 4.45e-13 mm`), live 7-process QNX 8.0 QEMU runs, and `timelens_native` (`10/10` PASS + `50 ms` delay expiry) are strictly labeled and never conflated. No physical hardware robot or formal WCET certificate is claimed.
+We underwent three independent zero-history adversarial audits and keep every limitation explicit in [docs/claims-and-evidence.md](docs/claims-and-evidence.md):
+- **Conditional Geometric Proofs vs. Closed-Loop Physics**: Z3 proves geometric contract containment under declared polytopes and `W_ext`; Verus `48/48` proves abstract mathematical lemmas under explicit premises (not an end-to-end C11 binary refinement proof). Closed-loop plant dynamics are validated empirically in host Monte Carlo and live QNX runs.
+- **Simulated Contact & Lab Credentials**: Vision ROI, tactile compliance forces, and dual-arm kinematics run in a deterministic closed-loop physics simulator inside `tl_omega_actuator_rm`; one-way SipHash-2-4 PRF subkeys are lab integrity keys in single-user root (`0600` device), not physical robot sensors or hardware-backed OS PKI.
+- **Explicit Availability Tradeoffs & Negative Control**: In early free-air `guarded_shock_G`, `omega_full` conservatively aborts (`200/200 DEGRADED`, `0` violations) while simpler trackers finish; Dual-Arm trades `50%` dispatch availability for `0/200` collisions; `unmodeled_slip` honestly fails across all 9 methods (`17` violations / `90.64 N` peak on QNX live, latched `UNASSURED`).
+- **Empirical QEMU Timings**: All `ClockCycles()` numbers are empirical QEMU 4-core SMP TCG distributions around the C11 functions only—not hardware WCET certificates.
 
 ---
 
 ## Built With
 
-C11 · QNX SDP 8.0 (`qcc 12.2.0`, `procnto-smp-instr`, `resmgr`, `devctl`, `MsgSendv`, `procmgr_ability`, `shm_open`, `TraceEvent`, `tracelogger`, `traceprinter`, `ClockCycles`) · QEMU x86_64 · Python 3 (stdlib) · Model Context Protocol (JSON-RPC 2.0) · Vanilla HTML5 / Canvas / CSS (zero dependencies)
+C11 · QNX SDP 8.0 (`qcc 12.2.0`, `procnto-smp-instr`, Resource Managers, `devctl`, `_RESMGR_FLAG_BEFORE`, 3-IOV `MsgSendv`, `procmgr_ability`, `procmgr_timer_tolerance`, `shm_open`, `TraceEvent`, `tracelogger`, `traceprinter`, `ClockCycles`) · Z3 5.5.0 SMT · Verus `0.2026.12.13` · `#![no_std]` Rust (`cargo`) · QEMU x86_64 · Python 3 · Model Context Protocol (JSON-RPC 2.0) · Zero-Dependency HTML5 / SVG / Canvas

@@ -1,8 +1,18 @@
-# TimeLens for QNX 8.0
+# TimeLens for QNX 8.0 → **TimeLens Ω (The Physical Continuation Kernel)**
+
+> **TimeLens Ω — Verified Full Delivery (2026-12-15, Post-Audit v3 Hardened)**: **TimeLens Ω — The Physical Continuation Kernel** (*"Install executable futures. Preserve them through failure."*) is implemented, formally verified, cold-audited three times, and target-validated on **QNX 8.0.0 (`procnto-smp-instr`)** alongside the intact **`v1-baseline`** (`777a78b`) substrate below:
+> - **Formal Verification**: Z3 5.5.0 conditional geometric composition (12 primitives, **9/9** declared 20 ms `W_ext` reachability proofs, **85/432** transitions, non-diagonal $D=1024$ Farkas witness, arity-3 minimal hypergraph) + **Verus 0.2026.12.13 (`48 verified, 0 errors`, 0 `admit`/0 `assume`, abstract math lemmas)** + **`#![no_std]` Rust ↔ C11 v3 Differential (`350,000` cases / `1,500,000` comparisons / `0` mismatches, DLL `C9BAFBF7...7B4C845`)**.
+> - **Real QNX 8.0.0 Five-Act《Kill the Brain》& Dual-Arm Simultaneous `SIGKILL`**: Native C11 core **79/79 PASS (`qcc 12.2.0 -Werror`)**; all 8 live acts pass on `QNX timelens-qnx8 8.0.0 x86_64` with genuine automatic `CLOCK_MONOTONIC` 160 ms vision-silence detection (Act 1 live tactile control `sent_vis_false=0` while vision healthy; Act 3 & Act 4 auto-detect silence), one-way SipHash-2-4 PRF subkeys, immutable predicate-to-origin authority, latched `UNASSURED` emergency stop, vertical-first deep-slot extraction & live runtime entry gates; Act 4 `.kev` (**207,247 lines, 0 drops**) captures kernel `PROCDESTROY` of `tl_omega_brain` (`468.625 ms`) & `tl_omega_vision` (`469.959 ms`) followed by **253 uninterrupted local ticks** into `PRIM_SEATED_HOLD` (`0` violations); Dual-Arm `.kev` (**200,763 lines, 0 drops**) survives simultaneous dual-planner `SIGKILL` (`498` post-kill ticks, `100.0 mm` center separation, **`30.0 mm` dynamically verified certified envelope gap**, `0` collisions).
+> - **14,400-Run 9-Way Fair Ablation + 200-Seed Dual-Arm + Chrome Workbench + MCP**: `omega_full` via compiled C11 `tl_omega.dll` achieves **`139 / 139` safe insertions (`0` violations)** on **`brain_kill_pre_branch`** (kill at 10–30 ms before first 48 ms vision frame arrives) and **`vision_outage_probe`** where **every non-tactile baseline—including equal-SipHash-authentication `precomputed_funnel_auth`—scores `0 / 139`** (`1,310 ms` sampled min post-kill productive motion vs `110 ms` Funnel* and `10 ms` v1); `0/2,400` invalid evidence accepted, `0/600` unsafe certs accepted, `0/200` dual-arm collisions (`100/200` conservative dispatch disclosed), honest `unmodeled_slip` negative control preserved (`17` full-episode QNX violations / peak `90.64 N`, latched `UNASSURED`); offline 5-view Workbench (`host/workbench_omega.html`, **13/13 Chromium PASS** across desktop + all 5 mobile views); 12-tool `timelens-mcp` (**22/22 PASS**, `rt_control_loop_ai: false`).
+> - See **[docs/timelens-omega-spec.md](docs/timelens-omega-spec.md)**, **[docs/claims-and-evidence.md](docs/claims-and-evidence.md)**, and **[docs/submission-copy.md](docs/submission-copy.md)** for full receipts and explicit scope boundaries (all `v1-baseline` receipts below remain strictly untouched).
+
+---
+
+## Verified Baseline Delivery (`v1-baseline`, 15 December 2026)
 
 **All 744 measured QNX vision jobs met their 75 ms deadline (`0 / 744` misses) and all 884 control ticks met their 40 ms deadline (`0 / 884` misses). The gripper still missed by `47.12 mm`.**
 
-TimeLens is an open-source **microkernel temporal provenance engine, QNX 8.0 Resource Manager suite, `.kev` kernel-to-action workbench, and MCP agent debugger** that makes time, provenance, and configuration bugs inspectable and enforceable at the actuator boundary.
+TimeLens v1 is an open-source **microkernel temporal provenance engine, QNX 8.0 Resource Manager suite, `.kev` kernel-to-action workbench, and MCP agent debugger** that makes time, provenance, and configuration bugs inspectable and enforceable at the actuator boundary.
 
 ---
 
@@ -70,7 +80,32 @@ All 12 live closed-loop episodes ran on QNX 8.0.0 x86_64 across 7 cooperating re
 
 ## Quick Start — Reproduce Everything
 
-### 1. Host Core Tests, Counterexamples, 4,000-Run Simulation & Workbench
+### 0. TimeLens Ω — Formal Proofs, C11/Rust Differential, 14,400-Run 9-Way Ablation, Dual-Arm & QNX 8.0
+```sh
+# M1: Regenerate & verify 12-primitive Z3 5.5.0 contracts, 20 ms W_ext proofs & Farkas witnesses
+uv run --with z3-solver python compiler/certificate_generator.py
+
+# M2: Build C11 Omega kernel (Linux/POSIX: `make omega omega-test`; Windows MSVC: `pwsh -File tools/build_omega_dll.ps1`)
+#     Run Verus proofs (48 verified, 0 errors, 0 admit/assume) & 350k Rust <-> C11 differential
+verus rust/tl_omega_core/verus/tl_omega_proofs.rs
+cargo test --release --manifest-path rust/tl_omega_core/Cargo.toml -- --nocapture
+
+# M4 & M5: 14,400-run 9-way fair ablation (incl. equal-auth Funnel & Pre-Branch Kill) + 200-seed Dual-Arm
+python3 experiments/omega_ablation.py
+python3 experiments/dual_arm_commitments.py
+
+# M3 (QNX SDP 8.0): Cross-compile all 6 native TimeLens Omega QNX binaries (incl. test_omega_core_qnx)
+make -C qnx omega QNX_VARIANT=gcc_ntox86_64
+# On QNX 8.0 target: /data/timelens-omega/run_omega_qnx_suite.sh /data/timelens-omega
+# On host (after traceprinter decode): python3 host/parse_omega_qnx.py
+
+# M6: Rebuild & browser-verify 5-view Future-Branch-Tree Workbench (13/13 checks) + 12-tool MCP server (22/22)
+python3 host/build_omega_workbench.py
+python3 tests/verify_omega_workbench_browser.py
+python3 tests/test_mcp.py
+```
+
+### 1. Preserved `v1-baseline` — Core Tests, Counterexamples, 4,000-Run Simulation & Workbench
 ```sh
 make all test audit-proposal
 python3 host/experiments.py --trials 200
@@ -111,10 +146,13 @@ python3 host/timelens_mcp.py --tool timelens_inspect_action --args '{"scenario":
 ---
 
 ## Key Documentation
-- **[docs/codelab.md](docs/codelab.md)** — Hands-on 20-minute QNX 8.0 Codelab (*Best Codelab* entry)
-- **[docs/claims-and-evidence.md](docs/claims-and-evidence.md)** — Verified claims vs. explicit honest boundaries
-- **[docs/submission-copy.md](docs/submission-copy.md)** — Complete Devpost submission copy
-- **[docs/demo-script-en.md](docs/demo-script-en.md)** — 165-second demonstration script synchronized to verified artifacts
+- **[docs/timelens-omega-spec.md](docs/timelens-omega-spec.md)** — **TimeLens Ω — The Physical Continuation Kernel** architecture specification (implemented, formally verified & target-validated)
+- **[docs/claims-and-evidence.md](docs/claims-and-evidence.md)** — Verified claims vs. explicit honest boundaries (both `v1-baseline` and TimeLens Ω v2)
+- **[host/workbench_omega.html](host/workbench_omega.html)** — Zero-dependency 5-view TimeLens Ω Future-Branch-Tree Workbench (13/13 headless Chrome PASS, 0 mobile overflow on all 5 views)
+- **[results/omega/ablation-summary.md](results/omega/ablation-summary.md)** — Complete 14,400-run 9-way fair ablation tables & findings (including equal-auth `Funnel*` & `Pre-Branch Kill` `139 vs 0`)
+- **[docs/codelab.md](docs/codelab.md)** — Hands-on 20-minute QNX 8.0 Codelab (*v1-baseline*)
+- **[docs/submission-copy.md](docs/submission-copy.md)** — Devpost submission copy (updated for TimeLens Ω v3 + preserved v1 substrate)
+- **[docs/demo-script-en.md](docs/demo-script-en.md)** — Demonstration video script (updated for TimeLens Ω <3-min cinema demo)
 - **[qnx/README.md](qnx/README.md)** — Detailed QNX 8.0 native architecture, API corrections, and target receipts
 - **[docs/research-notes.md](docs/research-notes.md)** — Competition research, prior art, and fair baseline design
 

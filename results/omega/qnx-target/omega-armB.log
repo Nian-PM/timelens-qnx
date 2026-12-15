@@ -1,0 +1,2 @@
+tl_omega_actuator_rm path=/dev/timelens/omega_armB cycles_per_sec=3683220527 procmgr_ability_rc=0
+tl_omega_actuator_rm exit clean ticks=294 accepted=2 rejected=1

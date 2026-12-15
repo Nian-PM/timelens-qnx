@@ -13,6 +13,16 @@ qnx/tl_interposer
 qnx/tl_legacy_ctrl
 qnx/tl_pipeline
 results/qnx-target/*.trace.txt
+results/omega/qnx-target/*.trace.txt
+qnx/tl_omega_actuator_rm
+qnx/tl_omega_brain
+qnx/tl_omega_vision
+qnx/tl_omega_tactile
+qnx/tl_omega_director
+qnx/test_omega_core_qnx
+rust/*/target/
+*.obj
+*.pdb
 results/quick/
 results/codelab/
 results/development/

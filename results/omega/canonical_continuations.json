@@ -1,0 +1,556 @@
+{
+  "omega_full_start_0": {
+    "name": "omega_full_start_0",
+    "description": "Complete omission-closed conditional continuation with tactile probe & rupture recovery",
+    "nodes": [
+      {
+        "node_id": 0,
+        "primitive": 0,
+        "duration_ticks": 20,
+        "timeout_next": 7,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "APPROACH"
+      },
+      {
+        "node_id": 1,
+        "primitive": 3,
+        "duration_ticks": 45,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "TACTILE_PROBE"
+      },
+      {
+        "node_id": 2,
+        "primitive": 5,
+        "duration_ticks": 40,
+        "timeout_next": 6,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "INSERT_CENTER"
+      },
+      {
+        "node_id": 3,
+        "primitive": 4,
+        "duration_ticks": 25,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "ALIGN_SHIFT"
+      },
+      {
+        "node_id": 4,
+        "primitive": 6,
+        "duration_ticks": 40,
+        "timeout_next": 6,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "INSERT_SHIFTED"
+      },
+      {
+        "node_id": 5,
+        "primitive": 11,
+        "duration_ticks": 25,
+        "timeout_next": 8,
+        "rupture_next": 8,
+        "is_invariant_terminal": 0,
+        "label": "RUPTURE_RECOVER"
+      },
+      {
+        "node_id": 6,
+        "primitive": 10,
+        "duration_ticks": 100,
+        "timeout_next": 6,
+        "rupture_next": 6,
+        "is_invariant_terminal": 1,
+        "label": "SEATED_HOLD"
+      },
+      {
+        "node_id": 7,
+        "primitive": 7,
+        "duration_ticks": 20,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "DECEL_BRAKE"
+      },
+      {
+        "node_id": 8,
+        "primitive": 8,
+        "duration_ticks": 35,
+        "timeout_next": 9,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "SAFE_RETRACT"
+      },
+      {
+        "node_id": 9,
+        "primitive": 9,
+        "duration_ticks": 100,
+        "timeout_next": 9,
+        "rupture_next": 9,
+        "is_invariant_terminal": 1,
+        "label": "SAFE_HOLD"
+      }
+    ],
+    "edges": [
+      {
+        "from_node": 0,
+        "target": 7,
+        "predicate": 2,
+        "required_truth": 1,
+        "earliest_tick": 2,
+        "latest_tick": 18,
+        "precedence": 0,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 2,
+        "predicate": 0,
+        "required_truth": 1,
+        "earliest_tick": 4,
+        "latest_tick": 18,
+        "precedence": 1,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 3,
+        "predicate": 1,
+        "required_truth": 1,
+        "earliest_tick": 4,
+        "latest_tick": 18,
+        "precedence": 2,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 1,
+        "target": 8,
+        "predicate": 5,
+        "required_truth": 1,
+        "earliest_tick": 6,
+        "latest_tick": 42,
+        "precedence": 0,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 2,
+        "predicate": 3,
+        "required_truth": 1,
+        "earliest_tick": 10,
+        "latest_tick": 42,
+        "precedence": 1,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 3,
+        "predicate": 4,
+        "required_truth": 1,
+        "earliest_tick": 10,
+        "latest_tick": 42,
+        "precedence": 2,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 3,
+        "target": 4,
+        "predicate": 1,
+        "required_truth": 1,
+        "earliest_tick": 18,
+        "latest_tick": 24,
+        "precedence": 0,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 3,
+        "target": 4,
+        "predicate": 4,
+        "required_truth": 1,
+        "earliest_tick": 18,
+        "latest_tick": 24,
+        "precedence": 1,
+        "evidence_contract_mask": 2
+      }
+    ]
+  },
+  "omega_full_start_1": {
+    "name": "omega_full_start_1",
+    "description": "Complete omission-closed conditional continuation with tactile probe & rupture recovery",
+    "nodes": [
+      {
+        "node_id": 0,
+        "primitive": 1,
+        "duration_ticks": 35,
+        "timeout_next": 7,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "APPROACH"
+      },
+      {
+        "node_id": 1,
+        "primitive": 3,
+        "duration_ticks": 45,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "TACTILE_PROBE"
+      },
+      {
+        "node_id": 2,
+        "primitive": 5,
+        "duration_ticks": 40,
+        "timeout_next": 6,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "INSERT_CENTER"
+      },
+      {
+        "node_id": 3,
+        "primitive": 4,
+        "duration_ticks": 25,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "ALIGN_SHIFT"
+      },
+      {
+        "node_id": 4,
+        "primitive": 6,
+        "duration_ticks": 40,
+        "timeout_next": 6,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "INSERT_SHIFTED"
+      },
+      {
+        "node_id": 5,
+        "primitive": 11,
+        "duration_ticks": 25,
+        "timeout_next": 8,
+        "rupture_next": 8,
+        "is_invariant_terminal": 0,
+        "label": "RUPTURE_RECOVER"
+      },
+      {
+        "node_id": 6,
+        "primitive": 10,
+        "duration_ticks": 100,
+        "timeout_next": 6,
+        "rupture_next": 6,
+        "is_invariant_terminal": 1,
+        "label": "SEATED_HOLD"
+      },
+      {
+        "node_id": 7,
+        "primitive": 7,
+        "duration_ticks": 20,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "DECEL_BRAKE"
+      },
+      {
+        "node_id": 8,
+        "primitive": 8,
+        "duration_ticks": 35,
+        "timeout_next": 9,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "SAFE_RETRACT"
+      },
+      {
+        "node_id": 9,
+        "primitive": 9,
+        "duration_ticks": 100,
+        "timeout_next": 9,
+        "rupture_next": 9,
+        "is_invariant_terminal": 1,
+        "label": "SAFE_HOLD"
+      }
+    ],
+    "edges": [
+      {
+        "from_node": 0,
+        "target": 7,
+        "predicate": 2,
+        "required_truth": 1,
+        "earliest_tick": 2,
+        "latest_tick": 33,
+        "precedence": 0,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 2,
+        "predicate": 0,
+        "required_truth": 1,
+        "earliest_tick": 4,
+        "latest_tick": 33,
+        "precedence": 1,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 3,
+        "predicate": 1,
+        "required_truth": 1,
+        "earliest_tick": 4,
+        "latest_tick": 33,
+        "precedence": 2,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 1,
+        "predicate": 6,
+        "required_truth": 0,
+        "earliest_tick": 2,
+        "latest_tick": 33,
+        "precedence": 3,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 8,
+        "predicate": 5,
+        "required_truth": 1,
+        "earliest_tick": 6,
+        "latest_tick": 42,
+        "precedence": 0,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 2,
+        "predicate": 3,
+        "required_truth": 1,
+        "earliest_tick": 10,
+        "latest_tick": 42,
+        "precedence": 1,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 3,
+        "predicate": 4,
+        "required_truth": 1,
+        "earliest_tick": 10,
+        "latest_tick": 42,
+        "precedence": 2,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 3,
+        "target": 4,
+        "predicate": 1,
+        "required_truth": 1,
+        "earliest_tick": 18,
+        "latest_tick": 24,
+        "precedence": 0,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 3,
+        "target": 4,
+        "predicate": 4,
+        "required_truth": 1,
+        "earliest_tick": 18,
+        "latest_tick": 24,
+        "precedence": 1,
+        "evidence_contract_mask": 2
+      }
+    ]
+  },
+  "omega_full_start_2": {
+    "name": "omega_full_start_2",
+    "description": "Complete omission-closed conditional continuation with tactile probe & rupture recovery",
+    "nodes": [
+      {
+        "node_id": 0,
+        "primitive": 2,
+        "duration_ticks": 50,
+        "timeout_next": 7,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "APPROACH"
+      },
+      {
+        "node_id": 1,
+        "primitive": 3,
+        "duration_ticks": 45,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "TACTILE_PROBE"
+      },
+      {
+        "node_id": 2,
+        "primitive": 5,
+        "duration_ticks": 40,
+        "timeout_next": 6,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "INSERT_CENTER"
+      },
+      {
+        "node_id": 3,
+        "primitive": 4,
+        "duration_ticks": 25,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "ALIGN_SHIFT"
+      },
+      {
+        "node_id": 4,
+        "primitive": 6,
+        "duration_ticks": 40,
+        "timeout_next": 6,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "INSERT_SHIFTED"
+      },
+      {
+        "node_id": 5,
+        "primitive": 11,
+        "duration_ticks": 25,
+        "timeout_next": 8,
+        "rupture_next": 8,
+        "is_invariant_terminal": 0,
+        "label": "RUPTURE_RECOVER"
+      },
+      {
+        "node_id": 6,
+        "primitive": 10,
+        "duration_ticks": 100,
+        "timeout_next": 6,
+        "rupture_next": 6,
+        "is_invariant_terminal": 1,
+        "label": "SEATED_HOLD"
+      },
+      {
+        "node_id": 7,
+        "primitive": 7,
+        "duration_ticks": 20,
+        "timeout_next": 8,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "DECEL_BRAKE"
+      },
+      {
+        "node_id": 8,
+        "primitive": 8,
+        "duration_ticks": 35,
+        "timeout_next": 9,
+        "rupture_next": 5,
+        "is_invariant_terminal": 0,
+        "label": "SAFE_RETRACT"
+      },
+      {
+        "node_id": 9,
+        "primitive": 9,
+        "duration_ticks": 100,
+        "timeout_next": 9,
+        "rupture_next": 9,
+        "is_invariant_terminal": 1,
+        "label": "SAFE_HOLD"
+      }
+    ],
+    "edges": [
+      {
+        "from_node": 0,
+        "target": 7,
+        "predicate": 2,
+        "required_truth": 1,
+        "earliest_tick": 2,
+        "latest_tick": 48,
+        "precedence": 0,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 2,
+        "predicate": 0,
+        "required_truth": 1,
+        "earliest_tick": 4,
+        "latest_tick": 48,
+        "precedence": 1,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 3,
+        "predicate": 1,
+        "required_truth": 1,
+        "earliest_tick": 4,
+        "latest_tick": 48,
+        "precedence": 2,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 0,
+        "target": 1,
+        "predicate": 6,
+        "required_truth": 0,
+        "earliest_tick": 2,
+        "latest_tick": 48,
+        "precedence": 3,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 8,
+        "predicate": 5,
+        "required_truth": 1,
+        "earliest_tick": 6,
+        "latest_tick": 42,
+        "precedence": 0,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 2,
+        "predicate": 3,
+        "required_truth": 1,
+        "earliest_tick": 10,
+        "latest_tick": 42,
+        "precedence": 1,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 1,
+        "target": 3,
+        "predicate": 4,
+        "required_truth": 1,
+        "earliest_tick": 10,
+        "latest_tick": 42,
+        "precedence": 2,
+        "evidence_contract_mask": 2
+      },
+      {
+        "from_node": 3,
+        "target": 4,
+        "predicate": 1,
+        "required_truth": 1,
+        "earliest_tick": 18,
+        "latest_tick": 24,
+        "precedence": 0,
+        "evidence_contract_mask": 1
+      },
+      {
+        "from_node": 3,
+        "target": 4,
+        "predicate": 4,
+        "required_truth": 1,
+        "earliest_tick": 18,
+        "latest_tick": 24,
+        "precedence": 1,
+        "evidence_contract_mask": 2
+      }
+    ]
+  }
+}

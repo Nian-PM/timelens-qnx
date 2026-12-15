@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -23,11 +24,17 @@ ROOT = Path(__file__).resolve().parents[1]
 QNX_BUNDLE_PATH = ROOT / "results/qnx-target/qnx-evidence-bundle.json"
 HOST_RESULTS_PATH = ROOT / "results/experiment-results.json"
 VERIF_STATUS_PATH = ROOT / "qnx/verification-status.json"
+OMEGA_QNX_PATH = ROOT / "results/omega/qnx-target/omega-qnx-bundle.json"
+OMEGA_Z3_PATH = ROOT / "results/omega/z3_certificates.json"
+OMEGA_VERUS_PATH = ROOT / "results/omega/verus-proof-receipt.txt"
+OMEGA_DIFF_PATH = ROOT / "results/omega/rust-diff-receipt.json"
+OMEGA_ABLATION_PATH = ROOT / "results/omega/ablation-results.json"
+OMEGA_DUAL_ARM_PATH = ROOT / "results/omega/dual-arm-results.json"
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_INFO = {
     "name": "timelens-qnx-mcp",
-    "version": "1.0.0",
+    "version": "2.0.0-omega",
 }
 
 REASON_BITS = {
@@ -411,6 +418,196 @@ def tool_run_counterfactual(args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def tool_omega_status(_args: dict[str, Any]) -> dict[str, Any]:
+    qnx = load_json(OMEGA_QNX_PATH)
+    z3c = load_json(OMEGA_Z3_PATH)
+    diff = load_json(OMEGA_DIFF_PATH)
+    abl = load_json(OMEGA_ABLATION_PATH)
+    dual = load_json(OMEGA_DUAL_ARM_PATH)
+    verus_txt = OMEGA_VERUS_PATH.read_text(encoding="utf-8", errors="replace") if OMEGA_VERUS_PATH.exists() else ""
+    return {
+        "rt_control_loop_ai": False,
+        "architecture": "TimeLens Omega — The Physical Continuation Kernel",
+        "qnx_omega_verified": bool(qnx and qnx.get("qnx_verified")),
+        "qnx_target_uname": qnx.get("target_uname") if qnx else None,
+        "qnx_acts_recorded": len(qnx.get("acts_summary", [])) if qnx else 0,
+        "qnx_latency_us": qnx.get("latency_us") if qnx else None,
+        "qnx_act4_kev_lines": qnx["kev_traces"]["act4_kill_brain"].get("total_lines", 0) if qnx else 0,
+        "qnx_act4_kev_drops": qnx["kev_traces"]["act4_kill_brain"].get("buffer_drops", -1) if qnx else -1,
+        "z3_verified_primitives": z3c.get("primitive_count", 0) if z3c else 0,
+        "z3_verified_transitions": z3c.get("total_verified_transitions", 0) if z3c else 0,
+        "z3_non_diagonal_farkas": z3c.get("non_diagonal_farkas_witness_count", 0) if z3c else 0,
+        "verus_receipt_present": bool(verus_txt),
+        "verus_zero_errors": bool(re.search(r",\s*0 errors\b", verus_txt)) if verus_txt else False,
+        "rust_c11_differential": diff,
+        "ablation_present": abl is not None,
+        "dual_arm_present": dual is not None,
+    }
+
+
+def tool_omega_inspect_act(args: dict[str, Any]) -> dict[str, Any]:
+    qnx = load_json(OMEGA_QNX_PATH)
+    if not qnx:
+        return {"error": f"Missing QNX Omega bundle at {OMEGA_QNX_PATH}", "rt_control_loop_ai": False}
+    label = args.get("label", "")
+    acts = qnx.get("acts_summary", [])
+    if not label:
+        return {
+            "rt_control_loop_ai": False,
+            "available_acts": [a.get("label") for a in acts],
+            "acts": acts,
+            "kev_act4_summary": {
+                k: v for k, v in qnx.get("kev_traces", {}).get("act4_kill_brain", {}).items()
+                if k != "timeline_sample"
+            },
+        }
+    match = next((a for a in acts if a.get("label") == label or label in str(a.get("label", ""))), None)
+    if not match:
+        return {"error": f"Unknown act label '{label}'", "available_acts": [a.get("label") for a in acts], "rt_control_loop_ai": False}
+    act_key = str(match.get("act", ""))
+    ticks = qnx.get("ticks_by_act", {}).get(act_key, [])
+    transitions = [t for t in ticks if t.get("trans", 0) != 0]
+    return {
+        "rt_control_loop_ai": False,
+        "act_receipt": match,
+        "total_ticks": len(ticks),
+        "state_transitions": transitions[:30],
+    }
+
+
+def tool_omega_ablation(args: dict[str, Any]) -> dict[str, Any]:
+    abl = load_json(OMEGA_ABLATION_PATH)
+    if not abl:
+        return {"error": f"Missing ablation results at {OMEGA_ABLATION_PATH}", "rt_control_loop_ai": False}
+    raw_sum = abl.get("summary", {})
+    regime = args.get("regime")
+    if regime:
+        rows = {m: reg_map[regime] for m, reg_map in raw_sum.items() if regime in reg_map}
+        return {
+            "rt_control_loop_ai": False,
+            "regime": regime,
+            "seeds_per_cell": abl.get("seeds_per_cell"),
+            "methods": rows,
+        }
+    return {
+        "rt_control_loop_ai": False,
+        "episodes": abl.get("episodes"),
+        "seeds_per_cell": abl.get("seeds_per_cell"),
+        "executor_bytes": abl.get("executor_bytes"),
+        "dll_sha256": abl.get("dll_sha256"),
+        "vision_calls_saved_vs_clean": abl.get("vision_calls_saved_vs_clean"),
+        "vision_only_max_admission_ms": abl.get("vision_only_max_admission_ms"),
+        "omega_full_brain_kill": raw_sum.get("omega_full", {}).get("brain_kill_mid_maneuver"),
+        "timelens_v1_brain_kill": raw_sum.get("timelens_v1", {}).get("brain_kill_mid_maneuver"),
+        "omega_full_adversarial": raw_sum.get("omega_full", {}).get("adversarial_faults"),
+        "omega_full_unmodeled_slip": raw_sum.get("omega_full", {}).get("unmodeled_slip_negative_ctrl"),
+        "deadline_sweep_count": len(abl.get("deadline_sweep", [])),
+    }
+
+
+def tool_omega_verify_admission(args: dict[str, Any]) -> dict[str, Any]:
+    """Deterministic counterfactual evaluator for 'When Motion Moves Deadlines' joint admission."""
+    vision_rt_ms = float(args.get("vision_rt_ms", 48.0))
+    tactile_rt_ms = float(args.get("tactile_rt_ms", 35.0))
+    vision_avail = bool(args.get("vision_available", True))
+    tactile_avail = bool(args.get("tactile_available", True))
+    allow_elastic = bool(args.get("allow_elastic_prefix", True))
+    allow_probe = bool(args.get("allow_tactile_probe", True))
+
+    menu = [
+        (0, "PRIM_APPROACH_FAST", 18.0, None),
+        (1, "PRIM_APPROACH_ELASTIC", 55.0, 40.0),
+        (2, "PRIM_APPROACH_CAUTIOUS", 95.0, 45.0),
+    ]
+    limit = 3 if allow_elastic else 1
+    for pid, name, v_dl, t_dl in menu[:limit]:
+        if vision_avail and vision_rt_ms <= v_dl:
+            return {
+                "rt_control_loop_ai": False,
+                "admitted": True,
+                "selected_prefix_id": pid,
+                "selected_prefix_name": name,
+                "schedule_mode": "VISION_NOMINAL",
+                "baseline_deadline_ms": 18.0,
+                "effective_deadline_ms": v_dl,
+                "slack_ms": round(v_dl - vision_rt_ms, 3),
+                "used_tactile_probe": False,
+                "used_omission_fallback": False,
+            }
+        if t_dl is not None and allow_probe and tactile_avail and tactile_rt_ms <= t_dl:
+            return {
+                "rt_control_loop_ai": False,
+                "admitted": True,
+                "selected_prefix_id": pid,
+                "selected_prefix_name": name,
+                "schedule_mode": "LOCAL_TACTILE_PROBE",
+                "baseline_deadline_ms": 18.0,
+                "effective_deadline_ms": t_dl,
+                "slack_ms": round(t_dl - tactile_rt_ms, 3),
+                "used_tactile_probe": True,
+                "used_omission_fallback": False,
+            }
+    return {
+        "rt_control_loop_ai": False,
+        "admitted": False,
+        "selected_prefix_id": 3,
+        "selected_prefix_name": "PRIM_DECEL_BRAKE_FALLBACK",
+        "schedule_mode": "OMISSION_LOCAL_ONLY",
+        "baseline_deadline_ms": 18.0,
+        "effective_deadline_ms": 0.0,
+        "slack_ms": 0.0,
+        "used_tactile_probe": False,
+        "used_omission_fallback": True,
+    }
+
+
+def tool_omega_dual_arm(_args: dict[str, Any]) -> dict[str, Any]:
+    qnx = load_json(OMEGA_QNX_PATH)
+    host = load_json(OMEGA_DUAL_ARM_PATH)
+    host_summary = None
+    if host:
+        host_summary = {
+            "model": host.get("model"),
+            "uncoordinated_after_kill": (host.get("uncoordinated_after_kill") or {}).get("summary"),
+            "omega_dual_arm_commitments": (host.get("omega_dual_arm_commitments") or {}).get("summary"),
+        }
+    return {
+        "rt_control_loop_ai": False,
+        "qnx_live_dual_arm": {
+            "summary": qnx["dual_arm"]["summary"],
+            "armA_ticks": qnx["dual_arm"]["armA_ticks"],
+            "armB_ticks": qnx["dual_arm"]["armB_ticks"],
+            "min_center_separation_mm": qnx["dual_arm"]["min_center_separation_mm"],
+            "certified_envelope_gap_mm": qnx["dual_arm"]["certified_envelope_gap_mm"],
+            "kev_lines": qnx["kev_traces"]["dual_arm"].get("total_lines", 0),
+            "kev_drops": qnx["kev_traces"]["dual_arm"].get("buffer_drops", -1),
+        } if qnx and "dual_arm" in qnx else None,
+        "host_monte_carlo_dual_arm": host_summary,
+    }
+
+
+def tool_omega_proofs(_args: dict[str, Any]) -> dict[str, Any]:
+    z3c = load_json(OMEGA_Z3_PATH)
+    diff = load_json(OMEGA_DIFF_PATH)
+    verus_txt = OMEGA_VERUS_PATH.read_text(encoding="utf-8", errors="replace") if OMEGA_VERUS_PATH.exists() else None
+    return {
+        "rt_control_loop_ai": False,
+        "z3_certificates": {
+            "z3_version": z3c.get("z3_version"),
+            "primitive_count": z3c.get("primitive_count"),
+            "total_z3_transition_pairs_checked": z3c.get("total_z3_transition_pairs_checked"),
+            "total_verified_transitions": z3c.get("total_verified_transitions"),
+            "non_diagonal_farkas_witness_count": z3c.get("non_diagonal_farkas_witness_count"),
+            "three_way_hypergraph_verified": z3c.get("compiled_obligations", {})
+            .get("three_way_hypergraph_benchmark", {})
+            .get("z3_verification", {})
+            .get("all_verified"),
+        } if z3c else None,
+        "verus_receipt_excerpt": verus_txt[:1500] if verus_txt else None,
+        "rust_c11_differential": diff,
+    }
+
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "timelens_system_status",
@@ -477,6 +674,56 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "timelens_omega_status",
+        "description": "Return TimeLens Omega (Physical Continuation Kernel) status across QNX 8.0 target receipts, Z3/Farkas certificates, Verus machine-checked proofs, Rust/C11 differential equivalence, 8-way ablation, and Dual-Arm commitments.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "timelens_omega_inspect_act",
+        "description": "Inspect real QNX 8.0 Five-Act 'Kill the Brain' target runs, state transitions, and .kev kernel trace survival metrics.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "label": {"type": "string", "description": "Optional act label filter (e.g. act4_kill_brain_productive)"},
+            },
+        },
+    },
+    {
+        "name": "timelens_omega_ablation",
+        "description": "Query the 8-way fair Monte Carlo ablation matrix (timelens_v1 through omega_full), autonomy horizon H_prod / G_autonomy, deadline elasticity sweep, and honest unmodeled_slip negative control.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "regime": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "timelens_omega_verify_admission",
+        "description": "Deterministically evaluate 'When Motion Moves Deadlines' joint physical-computational admission across vision delay, tactile availability, and elastic prefix options.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "vision_rt_ms": {"type": "number"},
+                "tactile_rt_ms": {"type": "number"},
+                "vision_available": {"type": "boolean"},
+                "tactile_available": {"type": "boolean"},
+                "allow_elastic_prefix": {"type": "boolean"},
+                "allow_tactile_probe": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "timelens_omega_dual_arm",
+        "description": "Inspect Gen-2 Dual-Arm Physical Commitments (O_A cap O_B = empty) across both live QNX 8.0 simultaneous dual-planner SIGKILL and 200-seed host Monte Carlo.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "timelens_omega_proofs",
+        "description": "Inspect formal verification receipts: Z3 SMT polytope/Farkas witnesses, arity-3 hypergraph proofs, Verus machine-checked theorems, and Rust/C11 differential equivalence.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 TOOL_HANDLERS = {
@@ -486,6 +733,12 @@ TOOL_HANDLERS = {
     "timelens_correlate_kev": tool_correlate_kev,
     "timelens_verify_tier0_interposition": tool_verify_tier0,
     "timelens_run_counterfactual": tool_run_counterfactual,
+    "timelens_omega_status": tool_omega_status,
+    "timelens_omega_inspect_act": tool_omega_inspect_act,
+    "timelens_omega_ablation": tool_omega_ablation,
+    "timelens_omega_verify_admission": tool_omega_verify_admission,
+    "timelens_omega_dual_arm": tool_omega_dual_arm,
+    "timelens_omega_proofs": tool_omega_proofs,
 }
 
 
