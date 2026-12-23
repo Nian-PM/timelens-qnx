@@ -5,6 +5,10 @@
   <img src="results/omega/omega-ablation-charts.png" alt="TimeLens Omega 14,400-Run Fair Ablation Results" width="49%" />
 </p>
 
+<p align="center">
+  <strong>▶ <a href="https://www.youtube.com/watch?v=8bpbrj6Kn7M">Demo Video (2m 40s, YouTube)</a></strong>
+</p>
+
 > **TimeLens Ω — Verified Full Delivery (2026-12-15, Post-Audit v3 Hardened)**: **TimeLens Ω — The Physical Continuation Kernel** (*"Install executable futures. Preserve them through failure."*) is implemented, formally verified, cold-audited three times, and target-validated on **QNX 8.0.0 (`procnto-smp-instr`)** alongside the intact **`v1-baseline`** (`777a78b`) substrate below:
 > - **Formal Verification**: Z3 5.5.0 conditional geometric composition (12 primitives, **9/9** declared 20 ms `W_ext` reachability proofs, **85/432** transitions, non-diagonal $D=1024$ Farkas witness, arity-3 minimal hypergraph) + **Verus 0.2026.12.13 (`48 verified, 0 errors`, 0 `admit`/0 `assume`, abstract math lemmas)** + **`#![no_std]` Rust ↔ C11 v3 Differential (`350,000` cases / `1,500,000` comparisons / `0` mismatches, DLL `C9BAFBF7...7B4C845`)**.
 > - **Real QNX 8.0.0 Five-Act《Kill the Brain》& Dual-Arm Simultaneous `SIGKILL`**: Native C11 core **79/79 PASS (`qcc 12.2.0 -Werror`)**; all 8 live acts pass on `QNX timelens-qnx8 8.0.0 x86_64` with genuine automatic `CLOCK_MONOTONIC` 160 ms vision-silence detection (Act 1 live tactile control `sent_vis_false=0` while vision healthy; Act 3 & Act 4 auto-detect silence), one-way SipHash-2-4 PRF subkeys, immutable predicate-to-origin authority, latched `UNASSURED` emergency stop, vertical-first deep-slot extraction & live runtime entry gates; Act 4 `.kev` (**207,247 lines, 0 drops**) captures kernel `PROCDESTROY` of `tl_omega_brain` (`468.625 ms`) & `tl_omega_vision` (`469.959 ms`) followed by **253 uninterrupted local ticks** into `PRIM_SEATED_HOLD` (`0` violations); Dual-Arm `.kev` (**200,763 lines, 0 drops**) survives simultaneous dual-planner `SIGKILL` (`498` post-kill ticks, `100.0 mm` center separation, **`30.0 mm` dynamically verified certified envelope gap**, `0` collisions).
