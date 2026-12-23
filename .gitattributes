@@ -8,3 +8,5 @@ tools/*.sh text eol=lf
 *.png binary
 *.jpg binary
 *.mp4 binary
+host/workbench.html linguist-generated=true
+host/workbench_omega.html linguist-generated=true
